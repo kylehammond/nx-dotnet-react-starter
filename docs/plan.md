@@ -9,6 +9,7 @@ Status legend: [ ] todo, [~] in progress, [x] done
 - [x] .NET 10 API baseline (FastEndpoints, `/health`), `libs/dotnet/building-blocks`
 - [x] xUnit v3 + Shouldly + NSubstitute test project (smoke test)
 - [x] Postgres 17 in `docker-compose.yml`
+- [x] Web shell (`feat/web-shell`): Vite + React + Mantine, feature-sliced skeleton, Vitest, Playwright smoke. Notes: TypeScript pinned to 6.0.3 (typescript-eslint doesn't support 7 yet); Playwright browsers live in `~/code/.playwright-browsers` (set in the `e2e` target); `pnpm add` ignored `save-exact`, so versions were un-caret'd by hand
 
 ## Target scaffold
 - **API:** feature-sliced `apps/api/Features/<Name>/`; EF Core + Npgsql against the compose Postgres; migrations; integration tests (xUnit v3, real Postgres, e.g. Testcontainers or the compose DB)
