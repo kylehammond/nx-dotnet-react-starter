@@ -12,7 +12,9 @@ Explain Claude-Code-specific concepts briefly when they come up; don't explain g
 ## Stack
 - **Monorepo:** Nx + pnpm (`apps/*`, `libs/web/*`; .NET code lives in `libs/dotnet/*`)
 - **Backend:** .NET 10 Web API with FastEndpoints (`apps/api`), Postgres 17 via `docker-compose.yml`
+- **Data:** EF Core + Npgsql (Postgres in Docker)
 - **Frontend (not yet created):** React + Mantine UI components, `apps/web`
+- **Testing:** xUnit v3 (+ Shouldly, NSubstitute) for .NET; Vitest for web unit/component; Playwright for e2e
 - **Architecture:** feature-sliced everywhere (backend `Features/<Name>/`, frontend `features/<name>/`); no layer-first folders.
 
 ## pnpm rules (already in `pnpm-workspace.yaml` / `.npmrc`)

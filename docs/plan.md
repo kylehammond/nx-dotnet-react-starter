@@ -1,32 +1,38 @@
 # Plan
 
+Goal: see how fast Claude Code can take a pre-architected scaffold to a working, tested, feature-sliced full stack. The domain is incidental; order of work doesn't matter.
+
 Status legend: [ ] todo, [~] in progress, [x] done
 
 ## Done
-- [x] Nx + pnpm monorepo scaffold with supply-chain guardrails
-- [x] .NET 10 API baseline (FastEndpoints, `/health`), building-blocks lib + smoke tests
-- [x] Postgres via docker-compose
+- [x] Nx + pnpm monorepo with supply-chain guardrails
+- [x] .NET 10 API baseline (FastEndpoints, `/health`), `libs/dotnet/building-blocks`
+- [x] xUnit v3 + Shouldly + NSubstitute test project (smoke test)
+- [x] Postgres 17 in `docker-compose.yml`
 
-## Toy domain (assumption, change freely)
-"Tasks": a to-do list. Trivial on purpose; the learning is in the workflow, not the domain.
+## Target scaffold
+- **API:** feature-sliced `apps/api/Features/<Name>/`; EF Core + Npgsql against the compose Postgres; migrations; integration tests (xUnit v3, real Postgres, e.g. Testcontainers or the compose DB)
+- **Web:** `apps/web` Vite + React + TS + Mantine; feature-sliced (`app/`, `features/`, `shared/`); Vitest (+ Testing Library) for unit/component tests; Playwright for e2e
+- **Docker:** compose for local dev (Postgres now; API container optional later)
+- **Nx:** build/test/lint targets for every project so `nx affected` works
 
-## First parallel round (2 worktrees, disjoint paths)
+## Worktrees (already created, both clean at the scaffold commit)
+Run `git merge main` in each first to pick up `CLAUDE.md` and this plan.
 
-| Task | Branch / worktree | Owns | Done when |
-|---|---|---|---|
-| **web-scaffold** | `web-scaffold` / `../cct-web` | `apps/web/**`, `libs/web/**`, root `package.json`/`pnpm-workspace.yaml` (minimal) | Vite + React + TS + Mantine app builds via `pnpm nx build web`; feature-sliced skeleton (`features/`, `shared/`, `app/`); a placeholder page rendering a Mantine component |
-| **api-tasks-slice** | `api-tasks` / `../cct-api` | `apps/api/Features/Tasks/**`, `libs/dotnet/**`, `Directory.Packages.props` (minimal), tests | FastEndpoints CRUD for Tasks backed by Postgres (EF Core), integration tests passing, OpenAPI exposed |
+| Worktree | Branch | Scope (owns these paths) |
+|---|---|---|
+| `~/code/cct-api` | `feat/api-auth` | `apps/api/**`, `libs/dotnet/**`, `Directory.Packages.props`, `docker-compose.yml`: EF Core + Npgsql + migrations, a first feature slice (auth as the placeholder feature), xUnit v3 integration tests |
+| `~/code/cct-web` | `feat/web-shell` | `apps/web/**`, `libs/web/**`, `playwright` config, minimal root `package.json` / `pnpm-workspace.yaml` edits: Vite + React + Mantine app shell, feature-sliced skeleton, Vitest, Playwright smoke test |
 
-Why these two: no shared source files, so merges are clean. The only overlap is lockfile / package props, which are append-only edits.
+Only the lockfile and package manifests overlap; keep those edits minimal.
 
-## Second round (after round 1 merges)
-- [ ] Generate a typed TS client from the API's OpenAPI doc (`libs/web/api-client`)
-- [ ] `web-tasks-feature`: Tasks feature slice in the frontend using the client
-- [ ] CI (GitHub Actions) running Nx affected build/test
-- [ ] Optional: try a custom slash command / hook / skill in `.claude/` once a repeated workflow shows up
+## After both merge
+- [ ] Typed TS client generated from the API's OpenAPI doc (`libs/web/api-client`)
+- [ ] Wire the web shell to a real API feature; Playwright e2e against the running stack
+- [ ] CI running Nx affected build/test (and Playwright)
+- [ ] Try a custom slash command / hook / skill in `.claude/` once a repeated workflow shows up
 
-## Claude Code things to try along the way
-- Worktrees: one session per worktree; compare how `/clear` vs. fresh sessions affect token use
-- Plan mode (Shift+Tab) before the first big task in each worktree
-- `/context` and `/cost` checks to see where tokens go
+## Claude Code things to try
+- One session per worktree; plan mode (Shift+Tab) before each big task
+- `/context` and `/cost` to see where tokens go
 - `/code-review` on a branch before merging
