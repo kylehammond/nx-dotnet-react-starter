@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/apps/" />
+  <Folder Name="/apps/api/">
+    <Project Path="apps/api/Api.csproj" />
+  </Folder>
+  <Folder Name="/libs/" />
+  <Folder Name="/libs/dotnet/" />
+  <Folder Name="/libs/dotnet/building-blocks.tests/">
+    <Project Path="libs/dotnet/building-blocks.tests/BuildingBlocks.Tests.csproj" />
+  </Folder>
+  <Folder Name="/libs/dotnet/building-blocks/">
+    <Project Path="libs/dotnet/building-blocks/BuildingBlocks.csproj" />
+  </Folder>
+</Solution>

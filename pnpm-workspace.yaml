@@ -1,0 +1,12 @@
+packages:
+  - apps/*
+  - libs/web/*
+
+# Supply-chain guardrails
+minimumReleaseAge: 4320        # minutes (3 days) before a new version can be installed
+trustPolicy: no-downgrade      # refuse versions with weaker provenance than earlier ones
+blockExoticSubdeps: true       # transitive deps must come from the registry
+allowBuilds:
+  nx: true
+
+storeDir: ../.pnpm-store   # shared by all worktrees (sibling dirs under ~/code)

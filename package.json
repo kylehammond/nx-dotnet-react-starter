@@ -1,0 +1,12 @@
+{
+  "name": "claude-code-test",
+  "private": true,
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {},
+  "devDependencies": {
+    "nx": "^24.1.1"
+  }
+}
