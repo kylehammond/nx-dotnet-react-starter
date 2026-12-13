@@ -1,0 +1,39 @@
+# CLAUDE.md
+
+## What this is
+A proof-of-concept whose real purpose is to **learn Claude Code**: worktrees, parallel/agentic workflows, and trying things out. The app itself is secondary; keep the domain trivial.
+
+Explain Claude-Code-specific concepts briefly when they come up; don't explain general agentic coding.
+
+## Constraints
+- **Watch tokens.** Prefer targeted reads over broad exploration, keep sessions short and focused, avoid spawning subagents unless asked, and don't run more than ~2 parallel sessions at once.
+- Stay inside `~/code` (see `~/code/CLAUDE.md`).
+
+## Stack
+- **Monorepo:** Nx + pnpm (`apps/*`, `libs/web/*`; .NET code lives in `libs/dotnet/*`)
+- **Backend:** .NET 10 Web API with FastEndpoints (`apps/api`), Postgres 17 via `docker-compose.yml`
+- **Frontend (not yet created):** React + Mantine UI components, `apps/web`
+- **Architecture:** feature-sliced everywhere (backend `Features/<Name>/`, frontend `features/<name>/`); no layer-first folders.
+
+## pnpm rules (already in `pnpm-workspace.yaml` / `.npmrc`)
+- 3-day `minimumReleaseAge`, `trustPolicy: no-downgrade`, `blockExoticSubdeps`; build scripts allowlisted via `allowBuilds` (add deliberately).
+- `save-exact=true`, `engine-strict=true`. Never use npm/yarn. Don't loosen these to get an install through; ask first.
+- `storeDir: ../.pnpm-store` is shared by all worktrees, which must be siblings under `~/code`.
+
+## .NET rules
+- Central package management: versions only in `Directory.Packages.props`; `.csproj` files use `PackageReference` without versions.
+- SDK pinned in `global.json`. Solution file: `ClaudeCodeTest.slnx`.
+- Endpoints are FastEndpoints classes, one per file, inside their feature folder.
+
+## Worktrees / parallel work
+- One worktree + one Claude session per task, as a sibling dir: `git worktree add ../cct-<task> -b <task>`.
+- Each task owns a disjoint set of paths (see `docs/plan.md`). Don't touch files outside your task's area.
+- Shared files (`pnpm-lock.yaml`, `Directory.Packages.props`, `nx.json`, `pnpm-workspace.yaml`) are conflict hotspots: change minimally, and rebase on `main` before opening a PR.
+- Run `pnpm install` in a fresh worktree (fast thanks to the shared store).
+
+## Workflow
+- Small commits, branch per task, merge via PR. Don't commit to `main` directly once the first parallel tasks start.
+- Verify before saying done: `pnpm nx build api`, `dotnet test`, and for web `pnpm nx build web` / lint.
+
+## Where things are
+- `docs/plan.md`: roadmap and current parallel tasks. Update it as tasks finish so context survives closed sessions.
