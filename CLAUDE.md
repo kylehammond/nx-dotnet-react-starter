@@ -38,8 +38,9 @@ Explain Claude-Code-specific concepts briefly when they come up; don't explain g
 - `pnpm-lock.yaml`, `Directory.Packages.props`, `nx.json` and `pnpm-workspace.yaml` are conflict hotspots: change them minimally.
 
 ## Workflow
-- Small commits, branch per task. No PRs for now: once a task is verified, rebase on `main` and push it straight to `main`.
-- Verify before saying done: `pnpm nx build api`, `dotnet test`, and for web `pnpm nx build web` / lint.
+- Small commits. No PRs for now: `/land` checks finished work, pushes it straight to `main`, waits for CI and updates its card.
+- While working, run just the checks that matter, e.g. `pnpm nx test web` or `pnpm nx run api-tests:test`. `/land` runs them all.
+- To move a card: `sh .claude/skills/land/scripts/board.sh <issue> "In Progress"`.
 
 ## API client
 - Generated from the committed `libs/web/api-client/openapi.json`. After an API change run `pnpm nx run api-client:update-spec` (needs Docker), then `pnpm nx run api-client:generate`. The API tests and the `api-client` build fail if either is stale.
