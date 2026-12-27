@@ -29,6 +29,8 @@ builder.Services
         {
             s.Title = ".NET + React Starter API";
             s.Version = "v1";
+            // Libraries' own comments aren't there on every machine, so the document would differ.
+            s.SchemaSettings.UseXmlDocumentation = false;
             s.SchemaSettings.SchemaProcessors.Add(new RequireNonNullableProperties());
         };
     });

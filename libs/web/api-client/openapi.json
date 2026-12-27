@@ -164,7 +164,6 @@
       },
       "ProblemDetails": {
         "type": "object",
-        "description": "RFC9457 compatible problem details/ error response class. this can be used by configuring startup like so:\napp.UseFastEndpoints(c => c.Errors.UseProblemDetails())",
         "additionalProperties": false,
         "required": [
           "type",
@@ -198,7 +197,6 @@
           },
           "detail": {
             "type": "string",
-            "description": "the details of the error",
             "nullable": true
           },
           "errors": {
@@ -211,7 +209,6 @@
       },
       "ProblemDetails_Error": {
         "type": "object",
-        "description": "the error details object",
         "additionalProperties": false,
         "required": [
           "name",
@@ -220,22 +217,18 @@
         "properties": {
           "name": {
             "type": "string",
-            "description": "the name of the error or property of the dto that caused the error",
             "default": "Error or field name"
           },
           "reason": {
             "type": "string",
-            "description": "the reason for the error",
             "default": "Error reason"
           },
           "code": {
             "type": "string",
-            "description": "the code of the error",
             "nullable": true
           },
           "severity": {
             "type": "string",
-            "description": "the severity of the error",
             "nullable": true
           }
         }

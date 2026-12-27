@@ -96,10 +96,6 @@ export interface components {
             stack?: string | null;
             page: string;
         };
-        /**
-         * @description RFC9457 compatible problem details/ error response class. this can be used by configuring startup like so:
-         *     app.UseFastEndpoints(c => c.Errors.UseProblemDetails())
-         */
         ProblemDetails: {
             /** @default https://www.rfc-editor.org/rfc/rfc7231#section-6.5.1 */
             type: string;
@@ -114,25 +110,15 @@ export interface components {
             instance: string;
             /** @default 0HMPNHL0JHL76:00000001 */
             traceId: string;
-            /** @description the details of the error */
             detail?: string | null;
             errors: components["schemas"]["ProblemDetails_Error"][];
         };
-        /** @description the error details object */
         ProblemDetails_Error: {
-            /**
-             * @description the name of the error or property of the dto that caused the error
-             * @default Error or field name
-             */
+            /** @default Error or field name */
             name: string;
-            /**
-             * @description the reason for the error
-             * @default Error reason
-             */
+            /** @default Error reason */
             reason: string;
-            /** @description the code of the error */
             code?: string | null;
-            /** @description the severity of the error */
             severity?: string | null;
         };
         MeResponse: {
