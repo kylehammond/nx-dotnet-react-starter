@@ -40,6 +40,13 @@ Explain Claude-Code-specific concepts briefly when they come up; don't explain g
 ## API client
 - Generated from the committed `libs/web/api-client/openapi.json`. After an API change run `pnpm nx run api-client:update-spec` (needs Docker), then `pnpm nx run api-client:generate`. The API tests and the `api-client` build fail if either is stale.
 
+## Running it
+- `docker compose up -d`, then `pnpm nx serve api` (port 5031) and `pnpm nx serve web` (port 5173, proxies `/api` to the API).
+- `pnpm nx run web:e2e` starts everything it needs on ports 5032 and 5174 with its own `app_e2e` database (needs Docker).
+
+## Web conventions
+- Call the API with the `$api` hooks from `apps/web/src/shared/api/client.ts`. Routes are defined in code in `apps/web/src/app/router.tsx`; features own their pages.
+
 ## Good to know
 - TypeScript is 6.0.3 in `apps/web` (typescript-eslint doesn't support 7 yet) and 5.9 in `libs/web/api-client` (`openapi-typescript` doesn't support 6 yet).
 - `pnpm add` has ignored `save-exact` before: check that new versions have no `^`.

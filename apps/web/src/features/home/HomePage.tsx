@@ -4,7 +4,7 @@ export function HomePage() {
   return (
     <Stack>
       <Title order={2}>Welcome</Title>
-      <Text>This is the web shell. Features will be added as slices under src/features.</Text>
+      <Text>A small full-stack scaffold. Register or sign in to see your account.</Text>
     </Stack>
   );
 }

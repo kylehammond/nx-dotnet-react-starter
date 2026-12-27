@@ -17,3 +17,6 @@ globalThis.ResizeObserver ??= class {
   unobserve() {}
   disconnect() {}
 };
+
+// jsdom only has a stub that logs "not implemented"; the router calls it on navigation.
+window.scrollTo = () => {};

@@ -1,22 +1,22 @@
-import { AppShell, Group, NavLink, Title } from '@mantine/core';
-import { HealthStatus } from '../features/health/HealthStatus';
-import { HomePage } from '../features/home/HomePage';
+import { useQueryClient } from '@tanstack/react-query';
+import { RouterProvider } from '@tanstack/react-router';
+import { useEffect } from 'react';
+import { $api } from '../shared/api/client';
+import { subscribeToSession } from '../shared/api/session';
+import type { AppRouter } from './router';
 
-export function App() {
-  return (
-    <AppShell header={{ height: 56 }} navbar={{ width: 220, breakpoint: 'sm' }} padding="md">
-      <AppShell.Header>
-        <Group h="100%" px="md" justify="space-between">
-          <Title order={3}>Claude Code Test</Title>
-          <HealthStatus />
-        </Group>
-      </AppShell.Header>
-      <AppShell.Navbar p="xs">
-        <NavLink label="Home" active />
-      </AppShell.Navbar>
-      <AppShell.Main>
-        <HomePage />
-      </AppShell.Main>
-    </AppShell>
+export function App({ router }: { router: AppRouter }) {
+  const queryClient = useQueryClient();
+
+  useEffect(
+    () =>
+      subscribeToSession(() => {
+        // Never show one user's details to the next.
+        queryClient.removeQueries({ queryKey: $api.queryOptions('get', '/auth/me').queryKey });
+        void router.invalidate();
+      }),
+    [queryClient, router],
   );
+
+  return <RouterProvider router={router} />;
 }
