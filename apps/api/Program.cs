@@ -19,7 +19,7 @@ builder.Services
         o.EnableJWTBearerAuth = false;
         o.DocumentSettings = s =>
         {
-            s.Title = "Claude Code Test API";
+            s.Title = ".NET + React Starter API";
             s.Version = "v1";
             s.SchemaSettings.SchemaProcessors.Add(new RequireNonNullableProperties());
         };

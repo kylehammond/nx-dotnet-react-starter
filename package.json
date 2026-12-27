@@ -1,5 +1,5 @@
 {
-  "name": "claude-code-test",
+  "name": "nx-dotnet-react-starter",
   "private": true,
   "packageManager": "pnpm@12.29.0",
   "engines": {

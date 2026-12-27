@@ -24,7 +24,7 @@ Explain Claude-Code-specific concepts briefly when they come up; don't explain g
 
 ## .NET rules
 - Central package management: versions only in `Directory.Packages.props`; `.csproj` files use `PackageReference` without versions.
-- SDK pinned in `global.json`. Solution file: `ClaudeCodeTest.slnx`.
+- SDK pinned in `global.json`. Solution file: `Starter.slnx`.
 - Endpoints are FastEndpoints classes, one per file, inside their feature folder.
 
 ## Worktrees / parallel work

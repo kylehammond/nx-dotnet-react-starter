@@ -1,0 +1,51 @@
+# nx-dotnet-react-starter
+
+A small full-stack starter: a .NET API and a React web app in one Nx monorepo, with types shared from the API to the browser.
+
+**This is an experiment.** It was built with [Claude Code](https://claude.com/claude-code) to see how quickly it could turn a planned architecture into a working, tested app. The app itself is deliberately tiny: sign in with GitHub, see your account, sign out. It isn't production-ready or maintained as a template.
+
+## What's inside
+
+| Area | Tools |
+|---|---|
+| API | .NET 10, FastEndpoints, EF Core, Postgres 17 |
+| Web | React 19, TypeScript, Vite, Mantine, TanStack Router and Query |
+| Sign-in | GitHub OAuth handled by the API, with an HttpOnly session cookie |
+| Tests | xUnit with Testcontainers, Vitest, Playwright |
+| Monorepo | Nx, pnpm |
+
+A few things worth a look:
+
+- **Typed from end to end.** The web client is generated from the API's OpenAPI document. If the two drift apart, the API tests or the client build fail.
+- **No tokens in the browser.** The API runs the whole sign-in, so page scripts never see one. See [`GitHubLogin.cs`](apps/api/Features/Auth/GitHubLogin.cs).
+- **Organized by feature,** not by layer, in both the API and the web app.
+- **Cautious dependencies.** New npm versions must be at least three days old, and install scripts are blocked unless allowed.
+
+## Run it
+
+You need the .NET 10 SDK, Node 24 or later, pnpm and Docker.
+
+```sh
+pnpm install
+docker compose up -d
+pnpm nx serve api   # http://localhost:5031
+pnpm nx serve web   # http://localhost:5173, in a second terminal
+```
+
+To sign in, create a [GitHub OAuth app](https://github.com/settings/developers) with homepage `http://localhost:5173` and callback `http://localhost:5173/api/auth/github/callback`, then save its keys outside the repo:
+
+```sh
+cd apps/api
+dotnet user-secrets set "Auth:GitHub:ClientId" "<id>"
+dotnet user-secrets set "Auth:GitHub:ClientSecret" "<secret>"
+```
+
+## Test it
+
+```sh
+pnpm nx run-many -t build lint test
+pnpm --filter web exec playwright install chromium   # once
+pnpm --filter web exec playwright test
+```
+
+The API and browser tests need Docker. They use a stand-in for GitHub, so no keys are needed.
