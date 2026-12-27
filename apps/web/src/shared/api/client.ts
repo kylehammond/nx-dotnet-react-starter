@@ -1,6 +1,6 @@
 import { createApiClient } from '@app/api-client';
 import createQueryHooks from 'openapi-react-query';
-import type { ApiError } from './errors';
+import { isApiError, type ApiError } from './errors';
 
 export const api = createApiClient({
   baseUrl: `${window.location.origin}/api`,
@@ -9,8 +9,11 @@ export const api = createApiClient({
 
 api.use({
   async onResponse({ response }) {
-    // openapi-react-query treats an error without a body as a success, so give it one.
-    if (response.ok || (await response.clone().text())) return;
+    // Errors arrive with our own shape, a standard "problem", or no body at all, which openapi-react-query
+    // would treat as a success. Give them all one shape.
+    if (response.ok) return;
+    const body: unknown = await response.clone().json().catch(() => null);
+    if (isApiError(body)) return;
     const error: ApiError = {
       statusCode: response.status,
       message: 'Something went wrong. Try again in a moment.',

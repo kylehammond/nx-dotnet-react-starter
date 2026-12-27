@@ -14,6 +14,9 @@ public static class GitHubConnector
 {
     public const string Scheme = GitHubAuthenticationDefaults.AuthenticationScheme;
 
+    public static bool IsConfigured(IConfigurationSection settings) =>
+        !string.IsNullOrEmpty(settings["ClientId"]) && !string.IsNullOrEmpty(settings["ClientSecret"]);
+
     /// <summary>
     /// Adds signing in with GitHub, or does nothing when <paramref name="settings"/> has no ClientId and ClientSecret.
     /// </summary>
@@ -26,8 +29,7 @@ public static class GitHubConnector
         string failedUrl,
         Func<HttpContext, GitHubUser, Task<IEnumerable<Claim>>> getClaims)
     {
-        if (string.IsNullOrEmpty(settings["ClientId"]) || string.IsNullOrEmpty(settings["ClientSecret"]))
-            return auth;
+        if (!IsConfigured(settings)) return auth;
 
         return auth.AddGitHub(o =>
         {

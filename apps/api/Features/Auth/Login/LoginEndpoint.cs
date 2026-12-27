@@ -1,3 +1,4 @@
+using Api.Hosting;
 using Connectors.GitHub;
 using FastEndpoints;
 using Microsoft.AspNetCore.Authentication;
@@ -12,6 +13,7 @@ public sealed class LoginEndpoint(IAuthenticationSchemeProvider schemes) : Endpo
         Get("/auth/login");
         AllowAnonymous();
         Description(b => b.ExcludeFromDescription());
+        Options(b => b.RequireRateLimiting(SignInRateLimit.Policy));
     }
 
     public override async Task HandleAsync(CancellationToken ct)

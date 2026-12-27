@@ -11,6 +11,14 @@ namespace Api.Features.Auth;
 public static class GitHubLogin
 {
     public const string LoginClaim = "login";
+    private const string Settings = "Auth:GitHub";
+
+    /// <summary>Stops a production deployment that nobody could sign in to.</summary>
+    public static void EnsureConfigured(IConfiguration config)
+    {
+        if (!GitHubConnector.IsConfigured(config.GetSection(Settings)))
+            throw new InvalidOperationException($"Set {Settings}:ClientId and {Settings}:ClientSecret.");
+    }
 
     public static IServiceCollection AddGitHubLogin(this IServiceCollection services, IConfiguration config, bool isDevelopment)
     {
@@ -32,7 +40,7 @@ public static class GitHubLogin
                 o.Events.OnRedirectToAccessDenied = ctx => Status(ctx.Response, StatusCodes.Status403Forbidden);
             })
             // Without credentials the rest of the API still runs; LoginEndpoint explains what's missing.
-            .AddGitHubSignIn(config.GetSection("Auth:GitHub"), secure, "/login?failed=true", GetClaimsAsync);
+            .AddGitHubSignIn(config.GetSection(Settings), secure, "/login?failed=true", GetClaimsAsync);
         return services;
     }
 

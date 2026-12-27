@@ -64,7 +64,7 @@ it('signs out', async () => {
 });
 
 it('stays signed in and says so when signing out fails', async () => {
-  stubApi({ ...signedIn, 'POST /auth/logout': { status: 500 } });
+  stubApi({ ...signedIn, 'POST /auth/logout': { status: 500, body: { title: 'An error occurred', status: 500 } } });
   renderAt('/account');
   await userEvent.click(await screen.findByRole('button', { name: 'Sign out' }));
   expect(await screen.findByText(/Something went wrong/)).toBeInTheDocument();

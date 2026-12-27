@@ -1,15 +1,24 @@
 using Api.Features.Auth;
+using Api.Hosting;
 using Api.OpenApi;
 using Connectors.Postgres;
 using FastEndpoints;
 using FastEndpoints.Swagger;
 
 var builder = WebApplication.CreateBuilder(args);
+var isDevelopment = builder.Environment.IsDevelopment();
 
+builder.WebHost.ConfigureKestrel(o =>
+{
+    o.AddServerHeader = false;
+    o.Limits.MaxRequestBodySize = 1024 * 1024;
+});
 builder.Services
     .AddPostgres(builder.Configuration.GetConnectionString("Default"))
-    .AddGitHubLogin(builder.Configuration, builder.Environment.IsDevelopment())
+    .AddGitHubLogin(builder.Configuration, isDevelopment)
     .AddAuthorization()
+    .AddProblemDetails()
+    .AddSignInRateLimit()
     .AddFastEndpoints()
     .SwaggerDocument(o =>
     {
@@ -25,16 +34,38 @@ builder.Services
 
 var app = builder.Build();
 
-if (app.Environment.IsDevelopment())
+// In production, run `Api migrate` once per release, before starting the new version.
+if (args is ["migrate"])
+{
     await app.Services.MigratePostgresAsync();
+    return;
+}
+if (isDevelopment)
+    await app.Services.MigratePostgresAsync();
+else
+    GitHubLogin.EnsureConfigured(app.Configuration);
+
+app.UseSecurityHeaders();
+if (!isDevelopment)
+{
+    app.UseExceptionHandler();
+    app.UseHsts();
+}
 
 // The web server passes /api/... through unchanged, so the login callback URL comes out right.
 app.UsePathBase("/api");
+app.UseWebAppFiles();
 app.UseRouting();
+app.UseRateLimiter();
 app.UseAuthentication()
     .UseAuthorization()
-    .UseFastEndpoints()
-    .UseOpenApi();
+    .UseFastEndpoints();
+if (isDevelopment)
+    app.UseOpenApi();
+
+// /health says the process is up; /health/ready also checks the database.
+app.MapHealthChecks("/health/ready");
+app.MapWebApp();
 app.Run();
 
 public partial class Program;
