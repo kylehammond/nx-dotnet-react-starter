@@ -1,0 +1,38 @@
+# Security fixes come straight away. Other updates come monthly, grouped, and only once a version is a week old.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
+    groups:
+      npm:
+        patterns: ["*"]
+        update-types: [minor, patch]
+    ignore:
+      # Tracked in issue #13: our tools don't support newer versions yet.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: nuget
+    directory: /
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
+    groups:
+      nuget:
+        patterns: ["*"]
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
+    groups:
+      actions:
+        patterns: ["*"]
+  - package-ecosystem: docker
+    directory: /
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
+    ignore:
+      # Newer major versions of these are a decision, not an update.
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]

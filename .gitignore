@@ -7,3 +7,4 @@ obj
 *.user
 playwright-report
 test-results
+.env

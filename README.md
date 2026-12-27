@@ -49,12 +49,31 @@ security add-generic-password -U -s nx-starter-github -a ClientSecret -w
 pnpm nx run api:serve-keychain   # instead of: pnpm nx serve api
 ```
 
+## Run it like production
+
+One container serves the API and the web app. It runs as a non-root user on a read-only file system, and the database is updated by a separate step before the app starts.
+
+```sh
+cp .env.example .env   # then fill it in
+docker compose -f compose.production.yml up --build   # http://localhost:8080
+```
+
+Sign-in needs a GitHub OAuth app whose callback is `http://localhost:8080/api/auth/github/callback`.
+
+Before putting it on the internet, you still need:
+
+- **HTTPS** from a proxy or host in front. Set `BEHIND_PROXY=true` so the app sees the real address, and `ALLOWED_HOSTS` to your domain.
+- **A secret store** for the keys in `.env`.
+- **Database backups**, and care over who can read the database: it holds the keys that protect sessions.
+- **Health checks** pointed at `/health` (running) and `/health/ready` (running, with its database).
+
 ## Test it
 
 ```sh
 pnpm nx run-many -t build lint test
 pnpm --filter web exec playwright install chromium   # once
 pnpm --filter web exec playwright test
+sh apps/web/e2e/container.sh   # the same browser tests against the production container
 ```
 
 The API and browser tests need Docker. They use a stand-in for GitHub, so no keys are needed.

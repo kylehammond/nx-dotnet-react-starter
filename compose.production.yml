@@ -1,0 +1,51 @@
+# The production setup on one machine. Copy .env.example to .env, then:
+#   docker compose -f compose.production.yml up --build
+name: starter-production
+
+x-app: &app
+  build: .
+  image: nx-dotnet-react-starter
+  environment:
+    ConnectionStrings__Default: Host=postgres;Database=app;Username=app;Password=${POSTGRES_PASSWORD:?Set it in .env};GSS Encryption Mode=Disable
+    Auth__GitHub__ClientId: ${GITHUB_CLIENT_ID:?Set it in .env}
+    Auth__GitHub__ClientSecret: ${GITHUB_CLIENT_SECRET:?Set it in .env}
+    AllowedHosts: ${ALLOWED_HOSTS:-localhost}
+    # Set to true only behind a proxy you control: it makes the app trust the proxy's X-Forwarded headers.
+    ASPNETCORE_FORWARDEDHEADERS_ENABLED: ${BEHIND_PROXY:-false}
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  postgres:
+    image: postgres:17@sha256:00bac32e99d4924150fa2a55aa5ae7ef0cea493b04f9484af55219ca20152a57
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set it in .env}
+      POSTGRES_DB: app
+    volumes: [pgdata:/var/lib/postgresql/data]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d app -h 127.0.0.1"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  migrate:
+    <<: *app
+    command: [migrate]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  app:
+    <<: *app
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    # This machine only. Put a proxy with HTTPS in front before opening it to anyone else.
+    ports: ["127.0.0.1:${APP_PORT:-8080}:8080"]
+    restart: unless-stopped
+
+volumes:
+  pgdata:

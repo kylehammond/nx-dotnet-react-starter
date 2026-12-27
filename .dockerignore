@@ -1,0 +1,19 @@
+# Only what the image needs. Anything new has to be let in on purpose.
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!.npmrc
+!global.json
+!Directory.Build.props
+!Directory.Packages.props
+!apps/api
+!apps/web
+!libs/dotnet/connectors
+!libs/web
+**/node_modules
+**/dist
+**/bin
+**/obj
+**/test-results
+**/appsettings.Development.json
