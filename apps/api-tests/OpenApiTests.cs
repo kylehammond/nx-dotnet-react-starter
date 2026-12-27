@@ -53,5 +53,5 @@ public sealed class OpenApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
     };
 
     private static string SnapshotPath([CallerFilePath] string thisFile = "") =>
-        Path.GetFullPath(Path.Combine(Path.GetDirectoryName(thisFile)!, "../../libs/web/api-client/openapi.json"));
+        Path.GetFullPath(Path.Combine(Path.GetDirectoryName(thisFile)!, "../../libs/api-client/openapi.json"));
 }

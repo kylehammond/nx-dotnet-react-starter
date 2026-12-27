@@ -1,6 +1,6 @@
 packages:
   - apps/*
-  - libs/web/*
+  - libs/*
 
 # Supply-chain guardrails
 minimumReleaseAge: 4320        # minutes (3 days) before a new version can be installed

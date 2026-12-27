@@ -7,7 +7,7 @@
       "{workspaceRoot}/Directory.*.props",
       "{workspaceRoot}/eslint.config.js",
       "{workspaceRoot}/global.json",
-      "{workspaceRoot}/libs/dotnet/connectors/Directory.Build.targets",
+      "{workspaceRoot}/libs/connectors/Directory.Build.targets",
       "{workspaceRoot}/pnpm-lock.yaml",
       "{workspaceRoot}/tsconfig.base.json"
     ]

@@ -3,12 +3,8 @@
     <Project Path="apps/api/Api.csproj" />
     <Project Path="apps/api-tests/Api.Tests.csproj" />
   </Folder>
-  <Folder Name="/libs/">
-    <Project Path="libs/dotnet/building-blocks/BuildingBlocks.csproj" />
-    <Project Path="libs/dotnet/building-blocks-tests/BuildingBlocks.Tests.csproj" />
-  </Folder>
   <Folder Name="/libs/connectors/">
-    <Project Path="libs/dotnet/connectors/github/Connectors.GitHub.csproj" />
-    <Project Path="libs/dotnet/connectors/postgres/Connectors.Postgres.csproj" />
+    <Project Path="libs/connectors/github/Connectors.GitHub.csproj" />
+    <Project Path="libs/connectors/postgres/Connectors.Postgres.csproj" />
   </Folder>
 </Solution>

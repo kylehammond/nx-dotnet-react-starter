@@ -43,7 +43,7 @@ jobs:
       - name: Check the database model has a migration
         run: |
           dotnet tool restore
-          dotnet ef migrations has-pending-model-changes --project libs/dotnet/connectors/postgres --startup-project apps/api
+          dotnet ef migrations has-pending-model-changes --project libs/connectors/postgres --startup-project apps/api
 
       - name: Install the test browser
         run: PLAYWRIGHT_BROWSERS_PATH="$GITHUB_WORKSPACE/../.playwright-browsers" pnpm --filter @starter/web exec playwright install --with-deps chromium

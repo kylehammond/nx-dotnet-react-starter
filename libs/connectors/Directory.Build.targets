@@ -1,0 +1,7 @@
+<Project>
+  <!-- A connector talks to one outside system and stands alone. The apps join connectors up. -->
+  <Target Name="CheckConnectorBoundary" BeforeTargets="CollectPackageReferences;ResolveProjectReferences">
+    <Error Condition="'@(ProjectReference)' != ''"
+           Text="$(MSBuildProjectName) can't reference @(ProjectReference->'%(Filename)', ', '). Connectors only know their own system; join them up in the API." />
+  </Target>
+</Project>
