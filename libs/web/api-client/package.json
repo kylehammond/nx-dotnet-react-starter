@@ -1,5 +1,5 @@
 {
-  "name": "@app/api-client",
+  "name": "@starter/api-client",
   "private": true,
   "type": "module",
   "exports": "./src/index.ts",

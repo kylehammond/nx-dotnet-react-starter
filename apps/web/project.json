@@ -2,10 +2,10 @@
   "name": "web",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "targets": {
-    "build": { "executor": "nx:run-commands", "options": { "command": "tsc --noEmit && vite build", "cwd": "{projectRoot}" }, "outputs": ["{projectRoot}/dist"] },
-    "serve": { "executor": "nx:run-commands", "options": { "command": "vite", "cwd": "{projectRoot}" } },
+    "build": { "executor": "nx:run-commands", "outputs": ["{projectRoot}/dist"], "options": { "command": "tsc && vite build", "cwd": "{projectRoot}" } },
+    "lint": { "executor": "nx:run-commands", "options": { "command": "eslint .", "cwd": "{projectRoot}" } },
     "test": { "executor": "nx:run-commands", "options": { "command": "vitest run", "cwd": "{projectRoot}" } },
-    "lint": { "executor": "nx:run-commands", "options": { "command": "eslint .", "cwd": "{projectRoot}" }, "cache": true },
+    "serve": { "executor": "nx:run-commands", "options": { "command": "vite", "cwd": "{projectRoot}" } },
     "e2e": { "executor": "nx:run-commands", "options": { "command": "PLAYWRIGHT_BROWSERS_PATH=$PWD/../../../.playwright-browsers playwright test", "cwd": "{projectRoot}" } },
     "e2e-container": { "executor": "nx:run-commands", "options": { "command": "sh e2e/container.sh", "cwd": "{projectRoot}" } }
   }

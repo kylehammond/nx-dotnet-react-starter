@@ -1,9 +1,9 @@
 # Points the production container at the stand-in for GitHub that runs on this machine.
 x-github: &github
   environment:
-    Auth__GitHub__AuthorizationEndpoint: http://localhost:5033/login/oauth/authorize
-    Auth__GitHub__TokenEndpoint: http://host.docker.internal:5033/login/oauth/access_token
-    Auth__GitHub__UserInformationEndpoint: http://host.docker.internal:5033/user
+    Connectors__GitHub__AuthorizationEndpoint: http://localhost:5033/login/oauth/authorize
+    Connectors__GitHub__TokenEndpoint: http://host.docker.internal:5033/login/oauth/access_token
+    Connectors__GitHub__UserInformationEndpoint: http://host.docker.internal:5033/user
   extra_hosts: ["host.docker.internal:host-gateway"]
 services:
   migrate: *github

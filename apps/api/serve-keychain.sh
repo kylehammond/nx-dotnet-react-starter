@@ -3,8 +3,8 @@
 set -e
 key() { security find-generic-password -s nx-starter-github -a "$1" -w; }
 
-Auth__GitHub__ClientId=$(key ClientId)
-Auth__GitHub__ClientSecret=$(key ClientSecret)
-export Auth__GitHub__ClientId Auth__GitHub__ClientSecret
+Connectors__GitHub__ClientId=$(key ClientId)
+Connectors__GitHub__ClientSecret=$(key ClientSecret)
+export Connectors__GitHub__ClientId Connectors__GitHub__ClientSecret
 
 exec dotnet run

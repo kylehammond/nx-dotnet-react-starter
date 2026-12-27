@@ -1,4 +1,4 @@
-import { createApiClient } from '@app/api-client';
+import { createApiClient } from '@starter/api-client';
 import createQueryHooks from 'openapi-react-query';
 import { isApiError, type ApiError } from './errors';
 

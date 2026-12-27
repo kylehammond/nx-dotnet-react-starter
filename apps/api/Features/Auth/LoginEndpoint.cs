@@ -3,7 +3,7 @@ using Connectors.GitHub;
 using FastEndpoints;
 using Microsoft.AspNetCore.Authentication;
 
-namespace Api.Features.Auth.Login;
+namespace Api.Features.Auth;
 
 /// <summary>Visited by the browser as a page, not called by the web client: it redirects to GitHub.</summary>
 public sealed class LoginEndpoint(IAuthenticationSchemeProvider schemes) : EndpointWithoutRequest
@@ -13,7 +13,7 @@ public sealed class LoginEndpoint(IAuthenticationSchemeProvider schemes) : Endpo
         Get("/auth/login");
         AllowAnonymous();
         Description(b => b.ExcludeFromDescription());
-        Options(b => b.RequireRateLimiting(SignInRateLimit.Policy));
+        Options(b => b.RequireRateLimiting(LoginRateLimit.Policy));
     }
 
     public override async Task HandleAsync(CancellationToken ct)

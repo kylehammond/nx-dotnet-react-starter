@@ -16,4 +16,4 @@ compose up -d
 curl -sf --retry 30 --retry-delay 1 --retry-all-errors -o /dev/null http://localhost:5180/health/ready
 
 export E2E_BASE_URL=http://localhost:5180 PLAYWRIGHT_BROWSERS_PATH="$PWD/../.playwright-browsers"
-pnpm --filter web exec playwright test
+pnpm --filter @starter/web exec playwright test

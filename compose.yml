@@ -1,4 +1,4 @@
-name: claude-code-test   # one database shared by all worktrees
+name: starter
 services:
   postgres:
     image: postgres:17

@@ -22,7 +22,7 @@ public static class GitHubConnector
     /// </summary>
     /// <param name="failedUrl">Where to send people who cancel, or whose attempt expires.</param>
     /// <param name="getClaims">Turns the GitHub user into the claims to keep in the session.</param>
-    public static AuthenticationBuilder AddGitHubSignIn(
+    public static AuthenticationBuilder AddGitHubConnector(
         this AuthenticationBuilder auth,
         IConfigurationSection settings,
         CookieSecurePolicy secure,

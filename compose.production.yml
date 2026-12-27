@@ -6,9 +6,9 @@ x-app: &app
   build: .
   image: nx-dotnet-react-starter
   environment:
-    ConnectionStrings__Default: Host=postgres;Database=app;Username=app;Password=${POSTGRES_PASSWORD:?Set it in .env};GSS Encryption Mode=Disable
-    Auth__GitHub__ClientId: ${GITHUB_CLIENT_ID:?Set it in .env}
-    Auth__GitHub__ClientSecret: ${GITHUB_CLIENT_SECRET:?Set it in .env}
+    Connectors__Postgres__ConnectionString: Host=postgres;Database=app;Username=app;Password=${POSTGRES_PASSWORD:?Set it in .env};GSS Encryption Mode=Disable
+    Connectors__GitHub__ClientId: ${GITHUB_CLIENT_ID:?Set it in .env}
+    Connectors__GitHub__ClientSecret: ${GITHUB_CLIENT_SECRET:?Set it in .env}
     AllowedHosts: ${ALLOWED_HOSTS:-localhost}
     # Set to true only behind a proxy you control: it makes the app trust the proxy's X-Forwarded headers.
     ASPNETCORE_FORWARDEDHEADERS_ENABLED: ${BEHIND_PROXY:-false}

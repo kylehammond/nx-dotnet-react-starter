@@ -3,7 +3,7 @@ using FastEndpoints;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.EntityFrameworkCore;
 
-namespace Api.Features.Auth.LogoutEverywhere;
+namespace Api.Features.Auth;
 
 public sealed class LogoutEverywhereEndpoint(AppDbContext db) : EndpointWithoutRequest
 {

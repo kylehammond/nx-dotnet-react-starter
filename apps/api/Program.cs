@@ -14,11 +14,11 @@ builder.WebHost.ConfigureKestrel(o =>
     o.Limits.MaxRequestBodySize = 1024 * 1024;
 });
 builder.Services
-    .AddPostgres(builder.Configuration.GetConnectionString("Default"))
+    .AddPostgresConnector(builder.Configuration["Connectors:Postgres:ConnectionString"])
     .AddGitHubLogin(builder.Configuration, isDevelopment)
     .AddAuthorization()
     .AddProblemDetails()
-    .AddSignInRateLimit()
+    .AddLoginRateLimit()
     .AddFastEndpoints()
     .SwaggerDocument(o =>
     {

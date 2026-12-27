@@ -74,7 +74,7 @@ public sealed class ProductionTests(ProductionApiFactory factory) : IClassFixtur
     public async Task Not_ready_without_a_database()
     {
         await using var broken = factory.WithWebHostBuilder(b =>
-            b.UseSetting("ConnectionStrings:Default", "Host=127.0.0.1;Port=1;Database=none;Timeout=1"));
+            b.UseSetting("Connectors:Postgres:ConnectionString", "Host=127.0.0.1;Port=1;Database=none;Timeout=1"));
 
         var client = broken.CreateClient(Https);
         (await client.GetAsync("/health/ready", Ct)).StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
@@ -100,7 +100,7 @@ public sealed class ProductionTests(ProductionApiFactory factory) : IClassFixtur
     {
         await using var fresh = factory.WithWebHostBuilder(_ => { });
         var client = fresh.CreateClient(Https);
-        for (var i = 0; i < SignInRateLimit.PerMinute; i++)
+        for (var i = 0; i < LoginRateLimit.PerMinute; i++)
             (await client.GetAsync("/api/auth/login", Ct)).StatusCode.ShouldBe(HttpStatusCode.Redirect);
 
         (await client.GetAsync("/api/auth/login", Ct)).StatusCode.ShouldBe(HttpStatusCode.TooManyRequests);
@@ -126,7 +126,7 @@ public sealed class ProductionTests(ProductionApiFactory factory) : IClassFixtur
     [Fact]
     public void Refuses_to_start_when_nobody_could_sign_in()
     {
-        using var unconfigured = factory.WithWebHostBuilder(b => b.UseSetting("Auth:GitHub:ClientSecret", ""));
+        using var unconfigured = factory.WithWebHostBuilder(b => b.UseSetting("Connectors:GitHub:ClientSecret", ""));
         Should.Throw<InvalidOperationException>(() => unconfigured.CreateClient(Https)).Message.ShouldContain("ClientSecret");
     }
 

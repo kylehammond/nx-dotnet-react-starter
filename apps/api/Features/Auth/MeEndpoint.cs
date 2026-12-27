@@ -1,7 +1,7 @@
 using System.Security.Claims;
 using FastEndpoints;
 
-namespace Api.Features.Auth.Me;
+namespace Api.Features.Auth;
 
 public sealed record MeResponse(string Id, string Login);
 

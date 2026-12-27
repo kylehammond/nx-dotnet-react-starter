@@ -2,12 +2,12 @@ using System.Threading.RateLimiting;
 
 namespace Api.Hosting;
 
-public static class SignInRateLimit
+public static class LoginRateLimit
 {
-    public const string Policy = "sign-in";
+    public const string Policy = "login";
     public const int PerMinute = 20;
 
-    public static IServiceCollection AddSignInRateLimit(this IServiceCollection services) => services.AddRateLimiter(o =>
+    public static IServiceCollection AddLoginRateLimit(this IServiceCollection services) => services.AddRateLimiter(o =>
     {
         o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
         o.AddPolicy(Policy, ctx => RateLimitPartition.GetFixedWindowLimiter(

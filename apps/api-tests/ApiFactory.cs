@@ -23,9 +23,9 @@ public class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.UseSetting("ConnectionStrings:Default", _postgres.GetConnectionString());
-        builder.UseSetting("Auth:GitHub:ClientId", "test-client");
-        builder.UseSetting("Auth:GitHub:ClientSecret", "test-secret");
+        builder.UseSetting("Connectors:Postgres:ConnectionString", _postgres.GetConnectionString());
+        builder.UseSetting("Connectors:GitHub:ClientId", "test-client");
+        builder.UseSetting("Connectors:GitHub:ClientSecret", "test-secret");
         builder.ConfigureTestServices(services => services.Configure<GitHubAuthenticationOptions>(
             GitHubAuthenticationDefaults.AuthenticationScheme, o => o.BackchannelHttpHandler = GitHub));
     }

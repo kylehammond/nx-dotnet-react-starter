@@ -1,6 +1,7 @@
 {
   "name": "building-blocks-tests",
   "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "implicitDependencies": ["building-blocks"],
   "targets": {
     "test": { "executor": "nx:run-commands", "options": { "command": "dotnet test --nologo", "cwd": "{projectRoot}" } }
   }

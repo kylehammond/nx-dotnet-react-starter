@@ -5,6 +5,8 @@
 !pnpm-workspace.yaml
 !.npmrc
 !global.json
+!.editorconfig
+!tsconfig.base.json
 !Directory.Build.props
 !Directory.Packages.props
 !apps/api

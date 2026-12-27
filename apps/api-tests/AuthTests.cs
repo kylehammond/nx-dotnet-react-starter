@@ -1,6 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
-using Api.Features.Auth.Me;
+using Api.Features.Auth;
 using Connectors.Postgres;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.WebUtilities;
@@ -28,7 +28,7 @@ public sealed class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
         return QueryHelpers.ParseQuery(res.Headers.Location.Query).ToDictionary(q => q.Key, q => q.Value.ToString());
     }
 
-    private async Task<HttpResponseMessage> SignInAsync(HttpClient browser, long gitHubId, string login)
+    private async Task<HttpResponseMessage> LoginAsync(HttpClient browser, long gitHubId, string login)
     {
         (factory.GitHub.Id, factory.GitHub.Login) = (gitHubId, login);
         var state = Uri.EscapeDataString((await StartAsync(browser))["state"]);
@@ -49,7 +49,7 @@ public sealed class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
     [Fact]
     public async Task Signing_in_starts_a_session_that_scripts_cannot_read()
     {
-        var res = await SignInAsync(_client, 100, "octocat");
+        var res = await LoginAsync(_client, 100, "octocat");
 
         res.Headers.Location!.OriginalString.ShouldBe("/account");
         var cookie = res.Headers.GetValues("Set-Cookie").Single(c => c.StartsWith("session="));
@@ -61,11 +61,11 @@ public sealed class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
     [Fact]
     public async Task Signing_in_again_keeps_the_user_and_picks_up_a_renamed_login()
     {
-        await SignInAsync(_client, 200, "before");
+        await LoginAsync(_client, 200, "before");
         var first = await GetMeAsync(_client);
 
         var other = NewBrowser(factory);
-        await SignInAsync(other, 200, "after");
+        await LoginAsync(other, 200, "after");
         var second = await GetMeAsync(other);
 
         second!.Id.ShouldBe(first!.Id);
@@ -95,7 +95,7 @@ public sealed class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
     [Fact]
     public async Task Signing_out_ends_the_session()
     {
-        await SignInAsync(_client, 300, "octocat");
+        await LoginAsync(_client, 300, "octocat");
         (await _client.PostAsync("/api/auth/logout", null, Ct)).StatusCode.ShouldBe(HttpStatusCode.NoContent);
         (await _client.GetAsync("/api/auth/me", Ct)).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
     }
@@ -103,7 +103,7 @@ public sealed class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
     [Fact]
     public async Task A_copied_cookie_stops_working_after_signing_out()
     {
-        var copy = SessionCookie(await SignInAsync(_client, 400, "octocat"));
+        var copy = SessionCookie(await LoginAsync(_client, 400, "octocat"));
         (await GetMeWithAsync(copy)).ShouldBe(HttpStatusCode.OK);
 
         await _client.PostAsync("/api/auth/logout", null, Ct);
@@ -115,9 +115,9 @@ public sealed class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
     public async Task Signing_out_everywhere_ends_all_of_that_users_sessions_and_no_one_elses()
     {
         var (otherBrowser, otherUser) = (NewBrowser(factory), NewBrowser(factory));
-        await SignInAsync(_client, 500, "octocat");
-        await SignInAsync(otherBrowser, 500, "octocat");
-        await SignInAsync(otherUser, 501, "hubot");
+        await LoginAsync(_client, 500, "octocat");
+        await LoginAsync(otherBrowser, 500, "octocat");
+        await LoginAsync(otherUser, 501, "hubot");
 
         (await _client.PostAsync("/api/auth/logout-everywhere", null, Ct)).StatusCode.ShouldBe(HttpStatusCode.NoContent);
 
@@ -133,8 +133,8 @@ public sealed class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
     [Fact]
     public async Task An_earlier_session_in_the_browser_is_never_passed_to_the_next_user()
     {
-        var earlier = SessionCookie(await SignInAsync(_client, 600, "first"));
-        await SignInAsync(_client, 601, "second");
+        var earlier = SessionCookie(await LoginAsync(_client, 600, "first"));
+        await LoginAsync(_client, 601, "second");
 
         (await GetMeAsync(_client))!.Login.ShouldBe("second");
         (await GetMeWithAsync(earlier)).ShouldBe(HttpStatusCode.Unauthorized);
@@ -143,7 +143,7 @@ public sealed class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
     [Fact]
     public async Task Sessions_expire_and_are_extended_while_in_use()
     {
-        var cookie = SessionCookie(await SignInAsync(_client, 700, "octocat"));
+        var cookie = SessionCookie(await LoginAsync(_client, 700, "octocat"));
         var now = DateTimeOffset.UtcNow;
 
         await SetSessionTimesAsync(700, now.AddDays(-13), now.AddDays(1));

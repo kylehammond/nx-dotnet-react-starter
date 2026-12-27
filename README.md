@@ -37,8 +37,8 @@ To sign in, create a [GitHub OAuth app](https://github.com/settings/developers) 
 
 ```sh
 cd apps/api
-dotnet user-secrets set "Auth:GitHub:ClientId" "<id>"
-dotnet user-secrets set "Auth:GitHub:ClientSecret" "<secret>"
+dotnet user-secrets set "Connectors:GitHub:ClientId" "<id>"
+dotnet user-secrets set "Connectors:GitHub:ClientSecret" "<secret>"
 ```
 
 On a Mac you can keep the keys in Keychain instead. Each command asks for the value:
@@ -71,8 +71,8 @@ Before putting it on the internet, you still need:
 
 ```sh
 pnpm nx run-many -t build lint test
-pnpm --filter web exec playwright install chromium   # once
-pnpm --filter web exec playwright test
+pnpm --filter @starter/web exec playwright install chromium   # once
+pnpm --filter @starter/web exec playwright test
 sh apps/web/e2e/container.sh   # the same browser tests against the production container
 ```
 

@@ -1,7 +1,20 @@
 {
   "$schema": "./node_modules/nx/schemas/nx-schema.json",
+  "namedInputs": {
+    "default": ["{projectRoot}/**/*", "shared"],
+    "shared": [
+      "{workspaceRoot}/.editorconfig",
+      "{workspaceRoot}/Directory.*.props",
+      "{workspaceRoot}/eslint.config.js",
+      "{workspaceRoot}/global.json",
+      "{workspaceRoot}/libs/dotnet/connectors/Directory.Build.targets",
+      "{workspaceRoot}/pnpm-lock.yaml",
+      "{workspaceRoot}/tsconfig.base.json"
+    ]
+  },
   "targetDefaults": {
     "build": { "dependsOn": ["^build"], "cache": true },
+    "lint": { "cache": true },
     "test": { "cache": true }
   }
 }

@@ -46,7 +46,7 @@ jobs:
           dotnet ef migrations has-pending-model-changes --project libs/dotnet/connectors/postgres --startup-project apps/api
 
       - name: Install the test browser
-        run: PLAYWRIGHT_BROWSERS_PATH="$GITHUB_WORKSPACE/../.playwright-browsers" pnpm --filter web exec playwright install --with-deps chromium
+        run: PLAYWRIGHT_BROWSERS_PATH="$GITHUB_WORKSPACE/../.playwright-browsers" pnpm --filter @starter/web exec playwright install --with-deps chromium
       - run: pnpm nx run web:e2e --output-style=static
 
       - name: Keep the browser test results
@@ -71,6 +71,6 @@ jobs:
           node-version: 24
       - run: pnpm install --frozen-lockfile
       - name: Install the test browser
-        run: PLAYWRIGHT_BROWSERS_PATH="$GITHUB_WORKSPACE/../.playwright-browsers" pnpm --filter web exec playwright install --with-deps chromium
+        run: PLAYWRIGHT_BROWSERS_PATH="$GITHUB_WORKSPACE/../.playwright-browsers" pnpm --filter @starter/web exec playwright install --with-deps chromium
       - name: Build the production container and run the browser tests against it
         run: sh apps/web/e2e/container.sh

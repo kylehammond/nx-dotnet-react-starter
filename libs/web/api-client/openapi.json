@@ -31,12 +31,41 @@
         }
       }
     },
+    "/auth/logout": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "operationId": "ApiFeaturesAuthLogoutEndpoint",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/auth/logout-everywhere": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "operationId": "ApiFeaturesAuthLogoutEverywhereEndpoint",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
     "/auth/me": {
       "get": {
         "tags": [
           "Auth"
         ],
-        "operationId": "ApiFeaturesAuthMeMeEndpoint",
+        "operationId": "ApiFeaturesAuthMeEndpoint",
         "responses": {
           "200": {
             "description": "Success",
@@ -50,35 +79,6 @@
           },
           "401": {
             "description": "Unauthorized"
-          }
-        }
-      }
-    },
-    "/auth/logout-everywhere": {
-      "post": {
-        "tags": [
-          "Auth"
-        ],
-        "operationId": "ApiFeaturesAuthLogoutEverywhereLogoutEverywhereEndpoint",
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "401": {
-            "description": "Unauthorized"
-          }
-        }
-      }
-    },
-    "/auth/logout": {
-      "post": {
-        "tags": [
-          "Auth"
-        ],
-        "operationId": "ApiFeaturesAuthLogoutLogoutEndpoint",
-        "responses": {
-          "204": {
-            "description": "No Content"
           }
         }
       }

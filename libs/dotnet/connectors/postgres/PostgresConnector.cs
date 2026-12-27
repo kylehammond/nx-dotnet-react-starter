@@ -7,9 +7,9 @@ namespace Connectors.Postgres;
 public static class PostgresConnector
 {
     /// <summary>Also keeps the keys that protect session cookies in the database, so restarts don't sign everyone out.</summary>
-    public static IServiceCollection AddPostgres(this IServiceCollection services, string? connectionString)
+    public static IServiceCollection AddPostgresConnector(this IServiceCollection services, string? connectionString)
     {
-        services.AddDbContext<AppDbContext>(o => o.UseNpgsql(connectionString));
+        services.AddDbContext<AppDbContext>(o => o.UseNpgsql(connectionString).UseSnakeCaseNamingConvention());
         services.AddHealthChecks().AddCheck<PostgresHealthCheck>("postgres");
         services.AddDataProtection().SetApplicationName("starter").PersistKeysToDbContext<AppDbContext>();
         return services;

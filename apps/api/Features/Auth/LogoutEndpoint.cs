@@ -1,7 +1,7 @@
 using FastEndpoints;
 using Microsoft.AspNetCore.Authentication;
 
-namespace Api.Features.Auth.Logout;
+namespace Api.Features.Auth;
 
 public sealed class LogoutEndpoint : EndpointWithoutRequest
 {

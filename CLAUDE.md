@@ -11,7 +11,7 @@ Explain Claude-Code-specific concepts briefly when they come up; don't explain g
 
 ## Stack
 - **Monorepo:** Nx + pnpm (`apps/*`, `libs/web/*`; .NET code lives in `libs/dotnet/*`)
-- **Backend:** .NET 10 Web API with FastEndpoints (`apps/api`), Postgres 17 via `docker-compose.yml`
+- **Backend:** .NET 10 Web API with FastEndpoints (`apps/api`), Postgres 17 via `compose.yml`
 - **Data:** EF Core + Npgsql (Postgres in Docker)
 - **Frontend:** Vite + React + Mantine in `apps/web`; typed API client in `libs/web/api-client`
 - **Testing:** xUnit v3 (+ Shouldly, NSubstitute) for .NET; Vitest for web unit/component; Playwright for e2e
@@ -26,6 +26,18 @@ Explain Claude-Code-specific concepts briefly when they come up; don't explain g
 - Central package management: versions only in `Directory.Packages.props`; `.csproj` files use `PackageReference` without versions.
 - SDK pinned in `global.json`. Solution file: `Starter.slnx`.
 - Endpoints are FastEndpoints classes, one per file, inside their feature folder.
+
+## Names
+- **Folders:** kebab-case, except inside a .NET project, where folders match namespaces (`Features/Auth`). The build checks that.
+- **Where things go:** `apps/` holds what we run, with its tests next to it (`apps/api`, `apps/api-tests`). `libs/dotnet` and `libs/web` hold what apps use.
+- **.NET projects:** the path in PascalCase with dots: `libs/dotnet/connectors/postgres` is `Connectors.Postgres`. A test project ends in `.Tests`, in a folder ending in `-tests`, and gets its setup from `Directory.Build.props`.
+- **Nx projects:** the path with dashes, without `apps`, `libs`, `dotnet` or `web`: `connectors-postgres`. .NET projects list their references in `implicitDependencies`.
+- **npm packages:** `@starter/<nx name>`. Anything else internal is `starter` too (Docker Compose, user secrets, solution file).
+- **API features:** `Features/<Feature>/<Action>Endpoint.cs`, with the request and response in the same file. Code says login and logout; the screen says sign in and sign out.
+- **Settings:** `Connectors:<Name>:<Setting>`.
+- **Database:** snake_case, applied automatically. Spell out a column name only when that reads badly (`github_id`).
+- **Web files:** a file named after one component is PascalCase (`LoginPage.tsx`); everything else is camelCase.
+- Shared settings live in one place at the root: `Directory.Build.props`, `tsconfig.base.json`, `eslint.config.js`, `.editorconfig`. Project files hold only what's different.
 
 ## Connectors
 - One project per outside system in `libs/dotnet/connectors/<name>` (`Connectors.Postgres`, `Connectors.GitHub`). Each owns its library, settings and setup; the API is the only place they meet. The build fails if a connector references an app or another connector.
@@ -58,9 +70,9 @@ Explain Claude-Code-specific concepts briefly when they come up; don't explain g
 ## GitHub login
 - The API runs the whole sign-in (`apps/api/Features/Auth/GitHubLogin.cs`) and sets an HttpOnly session cookie. The web app never sees a token; it asks `/api/auth/me` who is signed in.
 - Sessions are rows in Postgres (`SessionStore.cs`): the cookie holds only a random key, stored as a hash. Deleting a row signs that browser out.
-- Local setup, once: create an OAuth app at https://github.com/settings/developers with homepage `http://localhost:5173` and callback `http://localhost:5173/api/auth/github/callback`. Then, in `apps/api`: `dotnet user-secrets set "Auth:GitHub:ClientId" "<id>"` and `dotnet user-secrets set "Auth:GitHub:ClientSecret" "<secret>"`. Never put the secret in the repo.
+- Local setup, once: create an OAuth app at https://github.com/settings/developers with homepage `http://localhost:5173` and callback `http://localhost:5173/api/auth/github/callback`. Then, in `apps/api`: `dotnet user-secrets set "Connectors:GitHub:ClientId" "<id>"` and `dotnet user-secrets set "Connectors:GitHub:ClientSecret" "<secret>"`. Never put the secret in the repo.
 - On a Mac the keys can live in Keychain instead (see `README.md`): start the API with `pnpm nx run api:serve-keychain`.
-- Tests use stand-ins for GitHub: `libs/dotnet/api.tests/FakeGitHub.cs` and `apps/web/e2e/fake-github.mjs`.
+- Tests use stand-ins for GitHub: `apps/api-tests/FakeGitHub.cs` and `apps/web/e2e/fake-github.mjs`.
 
 ## Web conventions
 - Call the API with the `$api` hooks from `apps/web/src/shared/api/client.ts`. Routes are defined in code in `apps/web/src/app/router.tsx`; features own their pages.
@@ -69,7 +81,7 @@ Explain Claude-Code-specific concepts briefly when they come up; don't explain g
 - TypeScript is 6.0.3 in `apps/web` (typescript-eslint doesn't support 7 yet) and 5.9 in `libs/web/api-client` (`openapi-typescript` doesn't support 6 yet).
 - `pnpm add` has ignored `save-exact` before: check that new versions have no `^`.
 - API integration tests need Docker running. Migrations apply on startup in Development; `dotnet ef` is a local tool.
-- Playwright browsers live in `~/code/.playwright-browsers` (set by the `e2e` target). After a Playwright update, run `PLAYWRIGHT_BROWSERS_PATH=~/code/.playwright-browsers pnpm --filter web exec playwright install chromium`.
+- Playwright browsers live in `~/code/.playwright-browsers` (set by the `e2e` target). After a Playwright update, run `PLAYWRIGHT_BROWSERS_PATH=~/code/.playwright-browsers pnpm --filter @starter/web exec playwright install chromium`.
 
 ## Tracking work
 - Tasks, ideas and status live in this repo's GitHub issues and on the "Work board" project. Don't add plan or to-do files to the repo.
