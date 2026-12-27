@@ -1,5 +1,6 @@
-import { NavLink } from '@mantine/core';
+import { Anchor, NavLink } from '@mantine/core';
 import { createLink } from '@tanstack/react-router';
 
-/** Mantine link with type-checked `to` routes. */
+/** Mantine links with type-checked `to` routes. */
+export const AnchorLink = createLink(Anchor<'a'>);
 export const NavBarLink = createLink(NavLink<'a'>);

@@ -1,9 +1,10 @@
-import { Alert, Button, Group, Stack, Text, Title } from '@mantine/core';
+import { Alert, Button, Group, Stack, Text } from '@mantine/core';
 import { useQueryClient } from '@tanstack/react-query';
 import { Navigate } from '@tanstack/react-router';
 import { $api } from '../../shared/api/client';
 import { toApiError } from '../../shared/api/errors';
 import { sessionQuery, useSession } from '../../shared/api/session';
+import { PageTitle } from '../../shared/ui/PageTitle';
 
 export function AccountPage() {
   const queryClient = useQueryClient();
@@ -17,7 +18,7 @@ export function AccountPage() {
 
   return (
     <Stack>
-      <Title order={2}>Account</Title>
+      <PageTitle>Account</PageTitle>
       <Text>Signed in as {session.login}</Text>
       {logout.isError && <Alert color="red">{toApiError(logout.error).message}</Alert>}
       <Group>

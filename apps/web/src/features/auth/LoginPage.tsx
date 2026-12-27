@@ -1,9 +1,10 @@
-import { Alert, Button, Group, Stack, Text, Title } from '@mantine/core';
+import { Alert, Button, Group, Stack, Text } from '@mantine/core';
+import { PageTitle } from '../../shared/ui/PageTitle';
 
 export function LoginPage({ failed }: { failed?: boolean }) {
   return (
     <Stack maw={400}>
-      <Title order={2}>Sign in</Title>
+      <PageTitle>Sign in</PageTitle>
       {failed && (
         <Alert color="red" role="alert">
           Signing in with GitHub didn't finish. Try again.

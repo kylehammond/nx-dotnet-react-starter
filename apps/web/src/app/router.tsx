@@ -13,6 +13,7 @@ import { HomePage } from '../features/home/HomePage';
 import { toApiError } from '../shared/api/errors';
 import { sessionQuery } from '../shared/api/session';
 import { AppLayout } from './AppLayout';
+import { NotFoundPage } from './NotFoundPage';
 
 interface RouterContext {
   queryClient: QueryClient;
@@ -51,6 +52,7 @@ export const createAppRouter = (queryClient: QueryClient, history?: RouterHistor
     routeTree,
     history,
     context: { queryClient },
+    defaultNotFoundComponent: NotFoundPage,
     defaultErrorComponent: ({ error }) => <Alert color="red">{toApiError(error).message}</Alert>,
   });
 

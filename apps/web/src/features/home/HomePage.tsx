@@ -1,9 +1,10 @@
-import { Stack, Text, Title } from '@mantine/core';
+import { Stack, Text } from '@mantine/core';
+import { PageTitle } from '../../shared/ui/PageTitle';
 
 export function HomePage() {
   return (
     <Stack>
-      <Title order={2}>Welcome</Title>
+      <PageTitle>Welcome</PageTitle>
       <Text>A small full-stack scaffold. Sign in with GitHub to see your account.</Text>
     </Stack>
   );
