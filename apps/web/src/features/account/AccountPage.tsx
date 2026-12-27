@@ -1,8 +1,8 @@
-import { Alert, Button, Group, Stack, Text } from '@mantine/core';
+import { Button, Group, Stack, Text } from '@mantine/core';
 import { useQueryClient } from '@tanstack/react-query';
 import { $api } from '../../shared/api/client';
-import { toApiError } from '../../shared/api/errors';
 import { sessionQuery, useSession } from '../../shared/api/session';
+import { ErrorAlert } from '../../shared/ui/ErrorAlert';
 import { PageTitle } from '../../shared/ui/PageTitle';
 
 export function AccountPage() {
@@ -17,7 +17,7 @@ export function AccountPage() {
     <Stack>
       <PageTitle>Account</PageTitle>
       <Text>Signed in as {session?.login}</Text>
-      {error && <Alert color="red">{toApiError(error).message}</Alert>}
+      {error && <ErrorAlert error={error} />}
       <Group>
         <Button variant="default" loading={logout.isPending} onClick={() => logout.mutate({})}>
           Sign out

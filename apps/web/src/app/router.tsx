@@ -1,4 +1,3 @@
-import { Alert } from '@mantine/core';
 import type { QueryClient } from '@tanstack/react-query';
 import {
   createRootRouteWithContext,
@@ -13,10 +12,10 @@ import {
 import { AccountPage } from '../features/account/AccountPage';
 import { isLoginProblem, LoginPage, type LoginProblem } from '../features/auth/LoginPage';
 import { HomePage } from '../features/home/HomePage';
-import { toApiError } from '../shared/api/errors';
 import { loadSession, useSession } from '../shared/api/session';
 import { AppLayout } from './AppLayout';
 import { NotFoundPage } from './NotFoundPage';
+import { PageError } from './PageError';
 
 interface RouterContext {
   queryClient: QueryClient;
@@ -71,7 +70,7 @@ export const createAppRouter = (queryClient: QueryClient, history?: RouterHistor
     history,
     context: { queryClient },
     defaultNotFoundComponent: NotFoundPage,
-    defaultErrorComponent: ({ error }) => <Alert color="red">{toApiError(error).message}</Alert>,
+    defaultErrorComponent: PageError,
   });
 
 declare module '@tanstack/react-router' {

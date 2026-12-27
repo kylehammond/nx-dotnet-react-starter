@@ -1,6 +1,6 @@
 import { createApiClient } from '@starter/api-client';
 import createQueryHooks from 'openapi-react-query';
-import { isApiError, type ApiError } from './errors';
+import { fromProblem, isApiError, unreachable } from './errors';
 
 export const api = createApiClient({
   baseUrl: `${window.location.origin}/api`,
@@ -8,17 +8,14 @@ export const api = createApiClient({
 });
 
 api.use({
+  // Give every failure one shape, even those without a body, which openapi-react-query would treat as a success.
   async onResponse({ response }) {
-    // Errors arrive with our own shape, a standard "problem", or no body at all, which openapi-react-query
-    // would treat as a success. Give them all one shape.
     if (response.ok) return;
     const body: unknown = await response.clone().json().catch(() => null);
-    if (isApiError(body)) return;
-    const error: ApiError = {
-      statusCode: response.status,
-      message: 'Something went wrong. Try again in a moment.',
-    };
-    return Response.json(error, { status: response.status });
+    return Response.json(isApiError(body) ? body : fromProblem(response.status, body), { status: response.status });
+  },
+  onError({ request }) {
+    if (!request.signal.aborted) return Response.json(unreachable, { status: 503 });
   },
 });
 

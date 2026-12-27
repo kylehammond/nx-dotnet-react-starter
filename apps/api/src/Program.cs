@@ -17,8 +17,9 @@ builder.Services
     .AddPostgresConnector(builder.Configuration["Connectors:Postgres:ConnectionString"])
     .AddGitHubLogin(builder.Configuration, isDevelopment)
     .AddAuthorization()
-    .AddProblemDetails()
-    .AddLoginRateLimit()
+    .AddErrorResponses()
+    .AddRateLimits()
+    .AddTelemetry(builder.Configuration)
     .AddFastEndpoints()
     .SwaggerDocument(o =>
     {
@@ -46,11 +47,10 @@ else
     GitHubLogin.EnsureConfigured(app.Configuration);
 
 app.UseSecurityHeaders();
+app.UseMiddleware<RequestLog>();
+app.UseErrorResponses();
 if (!isDevelopment)
-{
-    app.UseExceptionHandler();
     app.UseHsts();
-}
 
 // The web server passes /api/... through unchanged, so the login callback URL comes out right.
 app.UsePathBase("/api");
@@ -59,7 +59,7 @@ app.UseRouting();
 app.UseRateLimiter();
 app.UseAuthentication()
     .UseAuthorization()
-    .UseFastEndpoints();
+    .UseFastEndpoints(c => c.Errors.UseErrorResponses());
 if (isDevelopment)
     app.UseOpenApi();
 

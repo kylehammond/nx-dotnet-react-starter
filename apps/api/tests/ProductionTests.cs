@@ -91,7 +91,9 @@ public sealed class ProductionTests(ProductionApiFactory factory) : IClassFixtur
 
         res.StatusCode.ShouldBe(HttpStatusCode.InternalServerError);
         res.Content.Headers.ContentType!.MediaType.ShouldBe("application/problem+json");
-        (await res.Content.ReadAsStringAsync(Ct)).ShouldNotContain("private detail");
+        var body = await res.Content.ReadAsStringAsync(Ct);
+        body.ShouldNotContain("private detail");
+        body.ShouldContain("\"traceId\":\"");
         res.Headers.Contains("Content-Security-Policy").ShouldBeTrue();
     }
 
@@ -100,7 +102,7 @@ public sealed class ProductionTests(ProductionApiFactory factory) : IClassFixtur
     {
         await using var fresh = factory.WithWebHostBuilder(_ => { });
         var client = fresh.CreateClient(Https);
-        for (var i = 0; i < LoginRateLimit.PerMinute; i++)
+        for (var i = 0; i < RateLimits.PerMinute; i++)
             (await client.GetAsync("/api/auth/login", Ct)).StatusCode.ShouldBe(HttpStatusCode.Redirect);
 
         (await client.GetAsync("/api/auth/login", Ct)).Headers.Location!.ToString().ShouldBe("/login?problem=busy");

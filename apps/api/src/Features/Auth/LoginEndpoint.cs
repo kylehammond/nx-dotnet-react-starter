@@ -14,7 +14,7 @@ public sealed class LoginEndpoint(IAuthenticationSchemeProvider schemes) : Endpo
         Get("/auth/login");
         AllowAnonymous();
         Description(b => b.ExcludeFromDescription());
-        Options(b => b.RequireRateLimiting(LoginRateLimit.Policy));
+        Options(b => b.RequireRateLimiting(RateLimits.Login));
     }
 
     public override async Task HandleAsync(CancellationToken ct)

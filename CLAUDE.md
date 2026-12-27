@@ -69,6 +69,12 @@ Explain Claude-Code-specific concepts briefly when they come up; don't explain g
 - The Content Security Policy in `apps/api/src/Hosting/SecurityHeaders.cs` allows only our own scripts and images. Loosen it only for something specific. Vite doesn't send it, so check new front-end libraries with `web:e2e-container`.
 - `.dockerignore` lets files in by name: add new projects the image needs there and in the `Dockerfile`.
 
+## Errors, logs and telemetry
+- Every API error is a standard problem with a `traceId` (`Hosting/ErrorResponses.cs`). Let unexpected exceptions through: they're logged and become a 500 without details.
+- In the web app, show failed calls with `ErrorAlert`. The router shows `PageError` when a page crashes; `ErrorBoundary` is the last resort. Browser errors are sent to `/api/browser-errors`, which logs them.
+- Log with `[LoggerMessage]`. Never log query strings, tokens, or personal details beyond our own user ID.
+- OpenTelemetry (`Hosting/Telemetry.cs`) is off unless `OTEL_EXPORTER_OTLP_ENDPOINT` is set. To look at it locally: `docker compose --profile telemetry up -d`, start the API with `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317`, and open http://localhost:18888.
+
 ## GitHub login
 - The API runs the whole sign-in (`apps/api/src/Features/Auth/GitHubLogin.cs`) and sets an HttpOnly session cookie. The web app never sees a token; it asks `/api/auth/me` who is signed in.
 - Sessions are rows in Postgres (`SessionStore.cs`): the cookie holds only a random key, stored as a hash. Deleting a row signs that browser out.

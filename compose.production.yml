@@ -10,6 +10,8 @@ x-app: &app
     Connectors__GitHub__ClientId: ${GITHUB_CLIENT_ID:?Set it in .env}
     Connectors__GitHub__ClientSecret: ${GITHUB_CLIENT_SECRET:?Set it in .env}
     AllowedHosts: ${ALLOWED_HOSTS:-localhost}
+    # Where to send logs, traces and metrics. Empty means nowhere.
+    OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
     # Set to true only behind a proxy you control: it makes the app trust the proxy's X-Forwarded headers.
     ASPNETCORE_FORWARDEDHEADERS_ENABLED: ${BEHIND_PROXY:-false}
   read_only: true

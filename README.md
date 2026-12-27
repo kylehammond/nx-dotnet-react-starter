@@ -49,6 +49,13 @@ security add-generic-password -U -s nx-starter-github -a ClientSecret -w
 pnpm nx run api:serve-keychain   # instead of: pnpm nx serve api
 ```
 
+To see logs, traces and metrics while you work:
+
+```sh
+docker compose --profile telemetry up -d
+OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317 pnpm nx serve api   # then open http://localhost:18888
+```
+
 ## Run it like production
 
 One container serves the API and the web app. It runs as a non-root user on a read-only file system, and the database is updated by a separate step before the app starts.

@@ -100,9 +100,10 @@ it.each(['Sign out', 'Sign out everywhere'])('signs out with "%s"', async (butto
 });
 
 it('stays signed in and says so when signing out fails', async () => {
-  stubApi({ ...signedIn, 'POST /auth/logout': { status: 500, body: { title: 'An error occurred', status: 500 } } });
+  stubApi({ ...signedIn, 'POST /auth/logout': { status: 500, body: { title: 'An error occurred', status: 500, traceId: 'abc123' } } });
   renderAt('/account');
   await userEvent.click(await screen.findByRole('button', { name: 'Sign out' }));
   expect(await screen.findByText(/Something went wrong/)).toBeInTheDocument();
+  expect(screen.getByText('Reference: abc123')).toBeInTheDocument();
   expect(screen.getByText('Signed in as octocat')).toBeInTheDocument();
 });
