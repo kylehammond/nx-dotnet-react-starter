@@ -1,0 +1,10 @@
+{
+  "name": "api-client",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "targets": {
+    "update-spec": { "executor": "nx:run-commands", "options": { "command": "UPDATE_OPENAPI=1 dotnet test --nologo", "cwd": "libs/dotnet/api.tests" } },
+    "generate": { "executor": "nx:run-commands", "options": { "command": "openapi-typescript openapi.json -o src/schema.d.ts", "cwd": "{projectRoot}" } },
+    "build": { "executor": "nx:run-commands", "options": { "command": "openapi-typescript openapi.json -o src/schema.d.ts --check && tsc --noEmit", "cwd": "{projectRoot}" } },
+    "test": { "executor": "nx:run-commands", "options": { "command": "vitest run", "cwd": "{projectRoot}" } }
+  }
+}

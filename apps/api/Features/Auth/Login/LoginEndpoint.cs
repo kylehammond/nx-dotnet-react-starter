@@ -16,6 +16,7 @@ public sealed class LoginEndpoint(AppDbContext db, IConfiguration config) : Endp
     {
         Post("/auth/login");
         AllowAnonymous();
+        Description(b => b.Produces(StatusCodes.Status401Unauthorized));
     }
 
     public override async Task HandleAsync(LoginRequest req, CancellationToken ct)

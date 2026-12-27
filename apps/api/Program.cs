@@ -1,4 +1,5 @@
 using Api.Data;
+using Api.OpenApi;
 using FastEndpoints;
 using FastEndpoints.Security;
 using FastEndpoints.Swagger;
@@ -12,10 +13,15 @@ builder.Services
     .AddAuthenticationJwtBearer(s => s.SigningKey = builder.Configuration["Auth:JwtKey"])
     .AddAuthorization()
     .AddFastEndpoints()
-    .SwaggerDocument(o => o.DocumentSettings = s =>
+    .SwaggerDocument(o =>
     {
-        s.Title = "Claude Code Test API";
-        s.Version = "v1";
+        o.ShortSchemaNames = true;
+        o.DocumentSettings = s =>
+        {
+            s.Title = "Claude Code Test API";
+            s.Version = "v1";
+            s.SchemaSettings.SchemaProcessors.Add(new RequireNonNullableProperties());
+        };
     });
 
 var app = builder.Build();
