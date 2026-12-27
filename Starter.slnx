@@ -1,7 +1,7 @@
 <Solution>
   <Folder Name="/apps/">
-    <Project Path="apps/api/Api.csproj" />
-    <Project Path="apps/api-tests/Api.Tests.csproj" />
+    <Project Path="apps/api/src/Api.csproj" />
+    <Project Path="apps/api/tests/Api.Tests.csproj" />
   </Folder>
   <Folder Name="/libs/connectors/">
     <Project Path="libs/connectors/github/Connectors.GitHub.csproj" />

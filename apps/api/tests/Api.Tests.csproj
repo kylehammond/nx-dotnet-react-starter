@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <ProjectReference Include="../api/Api.csproj" />
+    <ProjectReference Include="../src/Api.csproj" />
   </ItemGroup>
 
   <ItemGroup>

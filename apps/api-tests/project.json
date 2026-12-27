@@ -1,8 +1,0 @@
-{
-  "name": "api-tests",
-  "$schema": "../../node_modules/nx/schemas/project-schema.json",
-  "implicitDependencies": ["api"],
-  "targets": {
-    "test": { "executor": "nx:run-commands", "inputs": ["default", "^default", "{workspaceRoot}/libs/api-client/openapi.json"], "options": { "command": "dotnet test --nologo", "cwd": "{projectRoot}" } }
-  }
-}

@@ -9,7 +9,7 @@
 !tsconfig.base.json
 !Directory.Build.props
 !Directory.Packages.props
-!apps/api
+!apps/api/src
 !apps/web
 !libs/connectors
 !libs/api-client

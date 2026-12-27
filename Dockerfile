@@ -16,9 +16,9 @@ RUN pnpm --filter @starter/web exec vite build
 FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:20ea3ff66cb468380b277c332b64cf816a385e44179a11f43fbd9385de4b0f60 AS api
 WORKDIR /src
 COPY .editorconfig global.json Directory.Build.props Directory.Packages.props ./
-COPY apps/api apps/api
+COPY apps/api/src apps/api/src
 COPY libs/connectors libs/connectors
-RUN dotnet publish apps/api -c Release -o /out --nologo
+RUN dotnet publish apps/api/src -c Release -o /out --nologo
 
 # No shell or package manager, and it runs as a non-root user.
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled@sha256:b0d2fb5222beaf8dd6501192a8cafbef42a04fcfcc72602ecd4c4e756aacc2fb

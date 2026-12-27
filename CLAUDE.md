@@ -29,9 +29,10 @@ Explain Claude-Code-specific concepts briefly when they come up; don't explain g
 
 ## Names
 - **Folders:** kebab-case, except inside a .NET project, where folders match namespaces (`Features/Auth`). The build checks that.
-- **Where things go:** `apps/` holds what we run, with its tests next to it (`apps/api`, `apps/api-tests`). `libs/` holds what apps use. Group by what a thing is, never by language.
-- **A project's name is its path** without `apps` or `libs`: `libs/connectors/postgres` is `connectors-postgres` in Nx and `Connectors.Postgres` in .NET. npm packages are `@starter/<nx name>`.
-- **.NET test projects** end in `.Tests`, in a folder ending in `-tests`, and get their setup from `Directory.Build.props`. Every .NET project lists its references in `implicitDependencies` in `project.json`.
+- **Where things go:** `apps/` holds what we run, `libs/` what apps use. Group by what a thing is, never by language.
+- **Tests** live inside what they test: `apps/api/src` and `apps/api/tests`; in web code, `*.test.ts(x)` beside the file and browser tests in `apps/web/e2e`. `pnpm nx test <name>` runs them.
+- **A project's name is its path** without `apps`, `libs` or `src`: `libs/connectors/postgres` is `connectors-postgres` in Nx and `Connectors.Postgres` in .NET. npm packages are `@starter/<nx name>`.
+- **.NET test projects** end in `.Tests`, belong to the same Nx project as the code, and get their setup from `Directory.Build.props`. `project.json` lists the other projects it uses in `implicitDependencies`.
 - **Anything else internal** is called `starter` (Docker Compose, user secrets, solution file).
 - **API features:** `Features/<Feature>/<Action>Endpoint.cs`, with the request and response in the same file. Code says login and logout; the screen says sign in and sign out.
 - **Settings:** `Connectors:<Name>:<Setting>`.
@@ -43,7 +44,7 @@ Explain Claude-Code-specific concepts briefly when they come up; don't explain g
 - One project per outside system in `libs/connectors/<name>` (`Connectors.Postgres`, `Connectors.GitHub`). Each owns its library, settings and setup; the API is the only place they meet. The build fails if a connector references any other project.
 - A connector hides its library from the API with `PrivateAssets="compile;..."`. EF Core is the exception: features query `AppDbContext` directly, so don't add repositories.
 - Add a connector only for a real outside system. Shared code that isn't about one gets its own project in `libs/`, once two projects need it.
-- New migration: `dotnet ef migrations add <Name> --project libs/connectors/postgres --startup-project apps/api`.
+- New migration: `dotnet ef migrations add <Name> --project libs/connectors/postgres --startup-project apps/api/src`.
 
 ## Parallel work
 - Work in this one folder. Only add a worktree when two tasks really need to run at once: `git worktree add ../starter-<task> -b <task>`, then `pnpm install` in it. Remove it once merged.
@@ -51,7 +52,7 @@ Explain Claude-Code-specific concepts briefly when they come up; don't explain g
 
 ## Workflow
 - Small commits. No PRs for now: `/land` checks finished work, pushes it straight to `main`, waits for CI and updates its card.
-- While working, run just the checks that matter, e.g. `pnpm nx test web` or `pnpm nx run api-tests:test`. `/land` runs them all.
+- While working, run just the checks that matter, e.g. `pnpm nx test web` or `pnpm nx test api`. `/land` runs them all.
 - To move a card: `sh .claude/skills/land/scripts/board.sh <issue> "In Progress"`.
 
 ## API client
@@ -64,15 +65,15 @@ Explain Claude-Code-specific concepts briefly when they come up; don't explain g
 ## Production
 - `Dockerfile` builds one image: the API, serving the web app from `wwwroot`. `compose.production.yml` runs it locally with settings from `.env` (see `.env.example`). `pnpm nx run web:e2e-container` runs the browser tests against it.
 - Migrations run on startup only in Development. In production, `Api migrate` runs once before the new version starts, so keep migrations compatible with the version still running.
-- The Content Security Policy in `apps/api/Hosting/SecurityHeaders.cs` allows only our own scripts and images. Loosen it only for something specific. Vite doesn't send it, so check new front-end libraries with `web:e2e-container`.
+- The Content Security Policy in `apps/api/src/Hosting/SecurityHeaders.cs` allows only our own scripts and images. Loosen it only for something specific. Vite doesn't send it, so check new front-end libraries with `web:e2e-container`.
 - `.dockerignore` lets files in by name: add new projects the image needs there and in the `Dockerfile`.
 
 ## GitHub login
-- The API runs the whole sign-in (`apps/api/Features/Auth/GitHubLogin.cs`) and sets an HttpOnly session cookie. The web app never sees a token; it asks `/api/auth/me` who is signed in.
+- The API runs the whole sign-in (`apps/api/src/Features/Auth/GitHubLogin.cs`) and sets an HttpOnly session cookie. The web app never sees a token; it asks `/api/auth/me` who is signed in.
 - Sessions are rows in Postgres (`SessionStore.cs`): the cookie holds only a random key, stored as a hash. Deleting a row signs that browser out.
-- Local setup, once: create an OAuth app at https://github.com/settings/developers with homepage `http://localhost:5173` and callback `http://localhost:5173/api/auth/github/callback`. Then, in `apps/api`: `dotnet user-secrets set "Connectors:GitHub:ClientId" "<id>"` and `dotnet user-secrets set "Connectors:GitHub:ClientSecret" "<secret>"`. Never put the secret in the repo.
+- Local setup, once: create an OAuth app at https://github.com/settings/developers with homepage `http://localhost:5173` and callback `http://localhost:5173/api/auth/github/callback`. Then, in `apps/api/src`: `dotnet user-secrets set "Connectors:GitHub:ClientId" "<id>"` and `dotnet user-secrets set "Connectors:GitHub:ClientSecret" "<secret>"`. Never put the secret in the repo.
 - On a Mac the keys can live in Keychain instead (see `README.md`): start the API with `pnpm nx run api:serve-keychain`.
-- Tests use stand-ins for GitHub: `apps/api-tests/FakeGitHub.cs` and `apps/web/e2e/fake-github.mjs`.
+- Tests use stand-ins for GitHub: `apps/api/tests/FakeGitHub.cs` and `apps/web/e2e/fake-github.mjs`.
 
 ## Web conventions
 - Call the API with the `$api` hooks from `apps/web/src/shared/api/client.ts`. Routes are defined in code in `apps/web/src/app/router.tsx`; features own their pages.

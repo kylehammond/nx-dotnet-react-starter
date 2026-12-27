@@ -5,7 +5,7 @@
     "build": { "executor": "nx:run-commands", "options": { "command": "openapi-typescript openapi.json -o src/schema.d.ts --check && tsc", "cwd": "{projectRoot}" } },
     "lint": { "executor": "nx:run-commands", "options": { "command": "eslint .", "cwd": "{projectRoot}" } },
     "test": { "executor": "nx:run-commands", "options": { "command": "vitest run", "cwd": "{projectRoot}" } },
-    "update-spec": { "executor": "nx:run-commands", "options": { "command": "UPDATE_OPENAPI=1 dotnet test --nologo", "cwd": "apps/api-tests" } },
+    "update-spec": { "executor": "nx:run-commands", "options": { "command": "UPDATE_OPENAPI=1 dotnet test --nologo", "cwd": "apps/api/tests" } },
     "generate": { "executor": "nx:run-commands", "options": { "command": "openapi-typescript openapi.json -o src/schema.d.ts", "cwd": "{projectRoot}" } }
   }
 }
