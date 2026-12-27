@@ -1,6 +1,6 @@
 using FastEndpoints;
 
-namespace Api;
+namespace Api.Features.Health;
 
 public sealed class HealthEndpoint : EndpointWithoutRequest<HealthResponse>
 {

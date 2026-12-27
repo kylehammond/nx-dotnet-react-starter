@@ -10,6 +10,9 @@ Status legend: [ ] todo, [~] in progress, [x] done
 - [x] xUnit v3 + Shouldly + NSubstitute test project (smoke test)
 - [x] Postgres 17 in `docker-compose.yml`
 
+- [x] `feat/api-auth`: EF Core + Npgsql + `InitialAuth` migration (`apps/api/Migrations`, applied on startup in Development; `dotnet ef` is a local tool), auth slice in `apps/api/Features/Auth` (`POST /auth/register`, `POST /auth/login` returning a JWT, `GET /auth/me` bearer-protected), integration tests in `libs/dotnet/api.tests` (Testcontainers Postgres 17, needs Docker), pg healthcheck in compose
+- [x] `feat/api-openapi`: OpenAPI document served by `FastEndpoints.Swagger` at `/swagger/v1/swagger.json` (`SwaggerDocument` + `UseOpenApi` in `Program.cs`); integration test in `libs/dotnet/api.tests/OpenApiTests.cs` checks the auth paths and the bearer scheme on `/auth/me`
+
 ## Target scaffold
 - **API:** feature-sliced `apps/api/Features/<Name>/`; EF Core + Npgsql against the compose Postgres; migrations; integration tests (xUnit v3, real Postgres, e.g. Testcontainers or the compose DB)
 - **Web:** `apps/web` Vite + React + TS + Mantine; feature-sliced (`app/`, `features/`, `shared/`); Vitest (+ Testing Library) for unit/component tests; Playwright for e2e
@@ -27,7 +30,7 @@ Run `git merge main` in each first to pick up `CLAUDE.md` and this plan.
 Only the lockfile and package manifests overlap; keep those edits minimal.
 
 ## After both merge
-- [ ] Typed TS client generated from the API's OpenAPI doc (`libs/web/api-client`)
+- [ ] Typed TS client generated from the API's OpenAPI doc (`libs/web/api-client`); spec is at `/swagger/v1/swagger.json` on the running API
 - [ ] Wire the web shell to a real API feature; Playwright e2e against the running stack
 - [ ] CI running Nx affected build/test (and Playwright)
 - [ ] Try a custom slash command / hook / skill in `.claude/` once a repeated workflow shows up

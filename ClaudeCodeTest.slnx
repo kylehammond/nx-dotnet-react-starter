@@ -5,6 +5,9 @@
   </Folder>
   <Folder Name="/libs/" />
   <Folder Name="/libs/dotnet/" />
+  <Folder Name="/libs/dotnet/api.tests/">
+    <Project Path="libs/dotnet/api.tests/Api.Tests.csproj" />
+  </Folder>
   <Folder Name="/libs/dotnet/building-blocks.tests/">
     <Project Path="libs/dotnet/building-blocks.tests/BuildingBlocks.Tests.csproj" />
   </Folder>
