@@ -13,7 +13,7 @@ Explain Claude-Code-specific concepts briefly when they come up; don't explain g
 - **Monorepo:** Nx + pnpm (`apps/*`, `libs/web/*`; .NET code lives in `libs/dotnet/*`)
 - **Backend:** .NET 10 Web API with FastEndpoints (`apps/api`), Postgres 17 via `docker-compose.yml`
 - **Data:** EF Core + Npgsql (Postgres in Docker)
-- **Frontend (not yet created):** React + Mantine UI components, `apps/web`
+- **Frontend:** Vite + React + Mantine in `apps/web`; typed API client in `libs/web/api-client`
 - **Testing:** xUnit v3 (+ Shouldly, NSubstitute) for .NET; Vitest for web unit/component; Playwright for e2e
 - **Architecture:** feature-sliced everywhere (backend `Features/<Name>/`, frontend `features/<name>/`); no layer-first folders.
 
@@ -29,7 +29,7 @@ Explain Claude-Code-specific concepts briefly when they come up; don't explain g
 
 ## Worktrees / parallel work
 - One worktree + one Claude session per task, as a sibling dir: `git worktree add ../cct-<task> -b <task>`.
-- Each task owns a disjoint set of paths (see `docs/plan.md`). Don't touch files outside your task's area.
+- Each task owns a disjoint set of paths, listed in its issue. Don't touch files outside your task's area.
 - Shared files (`pnpm-lock.yaml`, `Directory.Packages.props`, `nx.json`, `pnpm-workspace.yaml`) are conflict hotspots: change minimally, and rebase on `main` before opening a PR.
 - Run `pnpm install` in a fresh worktree (fast thanks to the shared store).
 
@@ -37,5 +37,14 @@ Explain Claude-Code-specific concepts briefly when they come up; don't explain g
 - Small commits, branch per task, merge via PR. Don't commit to `main` directly once the first parallel tasks start.
 - Verify before saying done: `pnpm nx build api`, `dotnet test`, and for web `pnpm nx build web` / lint.
 
-## Where things are
-- `docs/plan.md`: roadmap and current parallel tasks. Update it as tasks finish so context survives closed sessions.
+## API client
+- Generated from the committed `libs/web/api-client/openapi.json`. After an API change run `pnpm nx run api-client:update-spec` (needs Docker), then `pnpm nx run api-client:generate`. The API tests and the `api-client` build fail if either is stale.
+
+## Good to know
+- TypeScript is 6.0.3 in `apps/web` (typescript-eslint doesn't support 7 yet) and 5.9 in `libs/web/api-client` (`openapi-typescript` doesn't support 6 yet).
+- `pnpm add` has ignored `save-exact` before: check that new versions have no `^`.
+- API integration tests need Docker running. Migrations apply on startup in Development; `dotnet ef` is a local tool.
+- Playwright browsers live in `~/code/.playwright-browsers` (set by the `e2e` target).
+
+## Tracking work
+- Tasks, ideas and status live in this repo's GitHub issues and on the "Work board" project. Don't add plan or to-do files to the repo.
