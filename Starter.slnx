@@ -3,8 +3,8 @@
     <Project Path="apps/api/src/Api.csproj" />
     <Project Path="apps/api/tests/Api.Tests.csproj" />
   </Folder>
-  <Folder Name="/libs/connectors/">
-    <Project Path="libs/connectors/github/Connectors.GitHub.csproj" />
-    <Project Path="libs/connectors/postgres/Connectors.Postgres.csproj" />
+  <Folder Name="/libs/api/connectors/">
+    <Project Path="libs/api/connectors/github/Connectors.GitHub.csproj" />
+    <Project Path="libs/api/connectors/postgres/Connectors.Postgres.csproj" />
   </Folder>
 </Solution>

@@ -13,7 +13,7 @@ Explain Claude-Code-specific concepts briefly when they come up; don't explain g
 - **Monorepo:** Nx + pnpm, with .NET and TypeScript projects side by side in `apps/` and `libs/`
 - **Backend:** .NET 10 Web API with FastEndpoints (`apps/api`), Postgres 17 via `compose.yml`
 - **Data:** EF Core + Npgsql (Postgres in Docker)
-- **Frontend:** Vite + React + Mantine in `apps/web`; typed API client in `libs/api-client`
+- **Frontend:** Vite + React + Mantine in `apps/web`; typed API client in `libs/web/api-client`
 - **Testing:** xUnit v3 (+ Shouldly, NSubstitute) for .NET; Vitest for web unit/component; Playwright for e2e
 - **Architecture:** feature-sliced everywhere (backend `Features/<Name>/`, frontend `features/<name>/`); no layer-first folders.
 
@@ -29,9 +29,9 @@ Explain Claude-Code-specific concepts briefly when they come up; don't explain g
 
 ## Names
 - **Folders:** kebab-case, except inside a .NET project, where folders match namespaces (`Features/Auth`). The build checks that.
-- **Where things go:** `apps/` holds what we run, `libs/` what apps use. Group by what a thing is, never by language.
+- **Where things go:** `apps/` holds what we run. `libs/` holds what one app uses, in a folder named after that app: `libs/api` is only for the API, `libs/web` only for the web app. The web app can only import packages from `libs/web`, by name; lint and pnpm see to that.
 - **Tests** live inside what they test: `apps/api/src` and `apps/api/tests`; in web code, `*.test.ts(x)` beside the file and browser tests in `apps/web/e2e`. `pnpm nx test <name>` runs them.
-- **A project's name is its path** without `apps`, `libs` or `src`: `libs/connectors/postgres` is `connectors-postgres` in Nx and `Connectors.Postgres` in .NET. npm packages are `@starter/<nx name>`.
+- **A project's name is its path** within its app's folder: `libs/api/connectors/postgres` is `connectors-postgres` in Nx and `Connectors.Postgres` in .NET. npm packages are `@starter/<nx name>`.
 - **.NET test projects** end in `.Tests`, belong to the same Nx project as the code, and get their setup from `Directory.Build.props`. `project.json` lists the other projects it uses in `implicitDependencies`.
 - **Anything else internal** is called `starter` (Docker Compose, user secrets, solution file).
 - **API features:** `Features/<Feature>/<Action>Endpoint.cs`, with the request and response in the same file. Code says login and logout; the screen says sign in and sign out.
@@ -41,10 +41,10 @@ Explain Claude-Code-specific concepts briefly when they come up; don't explain g
 - Shared settings live in one place at the root: `Directory.Build.props`, `tsconfig.base.json`, `eslint.config.js`, `.editorconfig`. Project files hold only what's different.
 
 ## Connectors
-- One project per outside system in `libs/connectors/<name>` (`Connectors.Postgres`, `Connectors.GitHub`). Each owns its library, settings and setup; the API is the only place they meet. The build fails if a connector references any other project.
+- One project per outside system in `libs/api/connectors/<name>` (`Connectors.Postgres`, `Connectors.GitHub`). Each owns its library, settings and setup; the API is the only place they meet. The build fails if a connector references any other project.
 - A connector hides its library from the API with `PrivateAssets="compile;..."`. EF Core is the exception: features query `AppDbContext` directly, so don't add repositories.
-- Add a connector only for a real outside system. Shared code that isn't about one gets its own project in `libs/`, once two projects need it.
-- New migration: `dotnet ef migrations add <Name> --project libs/connectors/postgres --startup-project apps/api/src`.
+- Add a connector only for a real outside system. Shared code that isn't about one gets its own project in `libs/api`, once two projects need it.
+- New migration: `dotnet ef migrations add <Name> --project libs/api/connectors/postgres --startup-project apps/api/src`.
 
 ## Parallel work
 - Work in this one folder. Only add a worktree when two tasks really need to run at once: `git worktree add ../starter-<task> -b <task>`, then `pnpm install` in it. Remove it once merged.
@@ -56,7 +56,7 @@ Explain Claude-Code-specific concepts briefly when they come up; don't explain g
 - To move a card: `sh .claude/skills/land/scripts/board.sh <issue> "In Progress"`.
 
 ## API client
-- Generated from the committed `libs/api-client/openapi.json`. After an API change run `pnpm nx run api-client:update-spec` (needs Docker), then `pnpm nx run api-client:generate`. The API tests and the `api-client` build fail if either is stale.
+- Generated from the committed `libs/web/api-client/openapi.json`. After an API change run `pnpm nx run api-client:update-spec` (needs Docker), then `pnpm nx run api-client:generate`. The API tests and the `api-client` build fail if either is stale.
 
 ## Running it
 - `docker compose up -d`, then `pnpm nx serve api` (port 5031) and `pnpm nx serve web` (port 5173, proxies `/api` to the API).
@@ -79,7 +79,7 @@ Explain Claude-Code-specific concepts briefly when they come up; don't explain g
 - Call the API with the `$api` hooks from `apps/web/src/shared/api/client.ts`. Routes are defined in code in `apps/web/src/app/router.tsx`; features own their pages.
 
 ## Good to know
-- TypeScript is 6.0.3 in `apps/web` (typescript-eslint doesn't support 7 yet) and 5.9 in `libs/api-client` (`openapi-typescript` doesn't support 6 yet).
+- TypeScript is 6.0.3 in `apps/web` (typescript-eslint doesn't support 7 yet) and 5.9 in `libs/web/api-client` (`openapi-typescript` doesn't support 6 yet).
 - `pnpm add` has ignored `save-exact` before: check that new versions have no `^`.
 - API integration tests need Docker running. Migrations apply on startup in Development; `dotnet ef` is a local tool.
 - Playwright browsers live in `~/code/.playwright-browsers` (set by the `e2e` target). After a Playwright update, run `PLAYWRIGHT_BROWSERS_PATH=~/code/.playwright-browsers pnpm --filter @starter/web exec playwright install chromium`.

@@ -4,7 +4,7 @@
   "implicitDependencies": ["connectors-github", "connectors-postgres"],
   "targets": {
     "build": { "executor": "nx:run-commands", "options": { "command": "dotnet build --nologo", "cwd": "{projectRoot}/src" } },
-    "test": { "executor": "nx:run-commands", "inputs": ["default", "^default", "{workspaceRoot}/libs/api-client/openapi.json"], "options": { "command": "dotnet test --nologo", "cwd": "{projectRoot}/tests" } },
+    "test": { "executor": "nx:run-commands", "inputs": ["default", "^default", "{workspaceRoot}/libs/web/api-client/openapi.json"], "options": { "command": "dotnet test --nologo", "cwd": "{projectRoot}/tests" } },
     "serve": { "executor": "nx:run-commands", "options": { "command": "dotnet run", "cwd": "{projectRoot}/src" } },
     "serve-keychain": { "executor": "nx:run-commands", "options": { "command": "sh serve-keychain.sh", "cwd": "{projectRoot}" } }
   }

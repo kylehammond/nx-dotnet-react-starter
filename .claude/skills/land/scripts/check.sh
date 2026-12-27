@@ -20,6 +20,6 @@ step install pnpm install --frozen-lockfile
 step build nx run-many -t build
 step lint nx run-many -t lint
 step test nx run-many -t test
-step migrations dotnet ef migrations has-pending-model-changes --project libs/connectors/postgres --startup-project apps/api/src
+step migrations dotnet ef migrations has-pending-model-changes --project libs/api/connectors/postgres --startup-project apps/api/src
 step e2e nx run web:e2e
 step e2e-container nx run web:e2e-container

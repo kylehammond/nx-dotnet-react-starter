@@ -11,8 +11,8 @@
 !Directory.Packages.props
 !apps/api/src
 !apps/web
-!libs/connectors
-!libs/api-client
+!libs/api/connectors
+!libs/web/api-client
 **/node_modules
 **/dist
 **/bin

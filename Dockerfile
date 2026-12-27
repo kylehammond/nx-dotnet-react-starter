@@ -6,10 +6,10 @@ ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
 COPY apps/web/package.json apps/web/
-COPY libs/api-client/package.json libs/api-client/
+COPY libs/web/api-client/package.json libs/web/api-client/
 RUN pnpm install --frozen-lockfile --filter "@starter/web..."
 COPY apps/web apps/web
-COPY libs/api-client libs/api-client
+COPY libs/web/api-client libs/web/api-client
 COPY tsconfig.base.json ./
 RUN pnpm --filter @starter/web exec vite build
 
@@ -17,7 +17,7 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:20ea3ff66cb468380b277c332b64cf816a
 WORKDIR /src
 COPY .editorconfig global.json Directory.Build.props Directory.Packages.props ./
 COPY apps/api/src apps/api/src
-COPY libs/connectors libs/connectors
+COPY libs/api/connectors libs/api/connectors
 RUN dotnet publish apps/api/src -c Release -o /out --nologo
 
 # No shell or package manager, and it runs as a non-root user.
