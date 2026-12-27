@@ -1,24 +1,21 @@
-import { Text } from '@mantine/core';
-import { $api } from '../../shared/api/client';
-import { setToken } from '../../shared/api/session';
-import { AnchorLink } from '../../shared/ui/links';
-import { CredentialsForm } from './CredentialsForm';
+import { Alert, Button, Group, Stack, Text, Title } from '@mantine/core';
 
-export function LoginPage() {
-  const login = $api.useMutation('post', '/auth/login');
-
+export function LoginPage({ failed }: { failed?: boolean }) {
   return (
-    <CredentialsForm
-      title="Sign in"
-      submitLabel="Sign in"
-      passwordAutoComplete="current-password"
-      unauthorizedMessage="Wrong email or password."
-      onSubmit={async (body) => setToken((await login.mutateAsync({ body })).token)}
-      footer={
-        <Text size="sm">
-          No account yet? <AnchorLink to="/register">Register</AnchorLink>
-        </Text>
-      }
-    />
+    <Stack maw={400}>
+      <Title order={2}>Sign in</Title>
+      {failed && (
+        <Alert color="red" role="alert">
+          Signing in with GitHub didn't finish. Try again.
+        </Alert>
+      )}
+      <Text>We only see your public GitHub profile.</Text>
+      <Group>
+        {/* A normal page visit, not an API call: the API redirects to GitHub and back. */}
+        <Button component="a" href="/api/auth/login">
+          Sign in with GitHub
+        </Button>
+      </Group>
+    </Stack>
   );
 }

@@ -9,8 +9,7 @@ public sealed class UserConfiguration : IEntityTypeConfiguration<User>
     {
         b.ToTable("users");
         b.HasKey(u => u.Id);
-        b.Property(u => u.Email).HasMaxLength(320).IsRequired();
-        b.HasIndex(u => u.Email).IsUnique();
-        b.Property(u => u.PasswordHash).IsRequired();
+        b.HasIndex(u => u.GitHubId).IsUnique();
+        b.Property(u => u.Login).HasMaxLength(100).IsRequired();
     }
 }

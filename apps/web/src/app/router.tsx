@@ -1,44 +1,61 @@
-import { createRootRoute, createRoute, createRouter, redirect, type RouterHistory } from '@tanstack/react-router';
+import { Alert } from '@mantine/core';
+import type { QueryClient } from '@tanstack/react-query';
+import {
+  createRootRouteWithContext,
+  createRoute,
+  createRouter,
+  redirect,
+  type RouterHistory,
+} from '@tanstack/react-router';
 import { AccountPage } from '../features/account/AccountPage';
 import { LoginPage } from '../features/auth/LoginPage';
-import { RegisterPage } from '../features/auth/RegisterPage';
 import { HomePage } from '../features/home/HomePage';
-import { getToken } from '../shared/api/session';
+import { toApiError } from '../shared/api/errors';
+import { sessionQuery } from '../shared/api/session';
 import { AppLayout } from './AppLayout';
 
-// Guards run again whenever the session changes (see App), so signing in or out also moves you to the right page.
-const requireSignedIn = () => {
-  if (!getToken()) throw redirect({ to: '/login' });
-};
-const requireSignedOut = () => {
-  if (getToken()) throw redirect({ to: '/account' });
-};
+interface RouterContext {
+  queryClient: QueryClient;
+}
 
-const rootRoute = createRootRoute({ component: AppLayout });
+const rootRoute = createRootRouteWithContext<RouterContext>()({ component: AppLayout });
 
-const routeTree = rootRoute.addChildren([
-  createRoute({ getParentRoute: () => rootRoute, path: '/', component: HomePage }),
-  createRoute({ getParentRoute: () => rootRoute, path: '/login', component: LoginPage, beforeLoad: requireSignedOut }),
-  createRoute({
-    getParentRoute: () => rootRoute,
-    path: '/register',
-    component: RegisterPage,
-    beforeLoad: requireSignedOut,
-  }),
-  createRoute({
-    getParentRoute: () => rootRoute,
-    path: '/account',
-    component: AccountPage,
-    beforeLoad: requireSignedIn,
-  }),
-]);
+const homeRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: HomePage });
 
-export const createAppRouter = (history?: RouterHistory) => createRouter({ routeTree, history });
+const loginRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/login',
+  // The API adds ?failed=true when signing in with GitHub didn't work.
+  validateSearch: (search): { failed?: boolean } => (search.failed === true ? { failed: true } : {}),
+  beforeLoad: async ({ context }) => {
+    if (await context.queryClient.ensureQueryData(sessionQuery)) throw redirect({ to: '/account' });
+  },
+  component: function Login() {
+    return <LoginPage failed={loginRoute.useSearch().failed} />;
+  },
+});
 
-export type AppRouter = ReturnType<typeof createAppRouter>;
+const accountRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/account',
+  beforeLoad: async ({ context }) => {
+    if (!(await context.queryClient.ensureQueryData(sessionQuery))) throw redirect({ to: '/login' });
+  },
+  component: AccountPage,
+});
+
+const routeTree = rootRoute.addChildren([homeRoute, loginRoute, accountRoute]);
+
+export const createAppRouter = (queryClient: QueryClient, history?: RouterHistory) =>
+  createRouter({
+    routeTree,
+    history,
+    context: { queryClient },
+    defaultErrorComponent: ({ error }) => <Alert color="red">{toApiError(error).message}</Alert>,
+  });
 
 declare module '@tanstack/react-router' {
   interface Register {
-    router: AppRouter;
+    router: ReturnType<typeof createAppRouter>;
   }
 }

@@ -1,6 +1,8 @@
 using Api.Data;
+using AspNet.Security.OAuth.GitHub;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.EntityFrameworkCore;
 using Testcontainers.PostgreSql;
@@ -12,6 +14,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:17").Build();
 
+    public FakeGitHub GitHub { get; } = new();
+
     public async ValueTask InitializeAsync()
     {
         await _postgres.StartAsync();
@@ -22,7 +26,10 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("ConnectionStrings:Default", _postgres.GetConnectionString());
-        builder.UseSetting("Auth:JwtKey", "test-signing-key-0123456789abcdef0123456789");
+        builder.UseSetting("Auth:GitHub:ClientId", "test-client");
+        builder.UseSetting("Auth:GitHub:ClientSecret", "test-secret");
+        builder.ConfigureTestServices(services => services.Configure<GitHubAuthenticationOptions>(
+            GitHubAuthenticationDefaults.AuthenticationScheme, o => o.BackchannelHttpHandler = GitHub));
     }
 
     public override async ValueTask DisposeAsync()

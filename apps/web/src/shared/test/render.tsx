@@ -1,7 +1,7 @@
+import { MantineProvider } from '@mantine/core';
 import { render } from '@testing-library/react';
 import type { ReactElement } from 'react';
-import { Providers } from '../../app/providers';
 
 export function renderWithProviders(ui: ReactElement) {
-  return render(ui, { wrapper: Providers });
+  return render(ui, { wrapper: MantineProvider });
 }

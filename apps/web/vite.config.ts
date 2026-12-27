@@ -6,10 +6,8 @@ export default defineConfig({
   server: {
     // The browser only talks to the web server, so the API needs no CORS setup in development.
     proxy: {
-      '/api': {
-        target: process.env.API_URL ?? 'http://localhost:5031',
-        rewrite: (path) => path.replace(/^\/api/, ''),
-      },
+      // The object form keeps the browser's host name, which the API needs to build the login callback URL.
+      '/api': { target: process.env.API_URL ?? 'http://localhost:5031' },
     },
   },
   test: {

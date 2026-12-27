@@ -20,22 +20,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/auth/register": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["ApiFeaturesAuthRegisterRegisterEndpoint"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/auth/me": {
         parameters: {
             query?: never;
@@ -52,7 +36,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/auth/login": {
+    "/auth/logout": {
         parameters: {
             query?: never;
             header?: never;
@@ -61,7 +45,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["ApiFeaturesAuthLoginLoginEndpoint"];
+        post: operations["ApiFeaturesAuthLogoutLogoutEndpoint"];
         delete?: never;
         options?: never;
         head?: never;
@@ -75,44 +59,9 @@ export interface components {
         HealthResponse: {
             status: string;
         };
-        RegisterResponse: {
-            /** Format: guid */
-            id: string;
-            email: string;
-        };
-        RegisterRequest: {
-            /** Format: email */
-            email: string;
-            password: string;
-        };
-        /** @description the dto used to send an error response to the client */
-        ErrorResponse: {
-            /**
-             * Format: int32
-             * @description the http status code sent to the client. default is 400.
-             * @default 400
-             */
-            statusCode: number;
-            /**
-             * @description the message for the error response
-             * @default One or more errors occurred!
-             */
-            message: string;
-            /** @description the collection of errors for the current context */
-            errors: {
-                [key: string]: string[];
-            };
-        };
         MeResponse: {
             id: string;
-            email: string;
-        };
-        LoginResponse: {
-            token: string;
-        };
-        LoginRequest: {
-            email: string;
-            password: string;
+            login: string;
         };
     };
     responses: never;
@@ -139,47 +88,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthResponse"];
-                };
-            };
-        };
-    };
-    ApiFeaturesAuthRegisterRegisterEndpoint: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RegisterRequest"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RegisterResponse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -211,30 +119,17 @@ export interface operations {
             };
         };
     };
-    ApiFeaturesAuthLoginLoginEndpoint: {
+    ApiFeaturesAuthLogoutLogoutEndpoint: {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["LoginRequest"];
-            };
-        };
+        requestBody?: never;
         responses: {
-            /** @description Success */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LoginResponse"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
+            /** @description No Content */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };

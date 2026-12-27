@@ -24,26 +24,8 @@ public sealed class OpenApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
     {
         var paths = (await GetDocumentAsync()).GetProperty("paths");
 
-        paths.TryGetProperty("/auth/register", out _).ShouldBeTrue();
-        paths.TryGetProperty("/auth/login", out _).ShouldBeTrue();
         paths.TryGetProperty("/auth/me", out _).ShouldBeTrue();
-    }
-
-    [Fact]
-    public async Task Me_requires_bearer_scheme_but_register_does_not()
-    {
-        var doc = await GetDocumentAsync();
-        var paths = doc.GetProperty("paths");
-
-        var security = paths.GetProperty("/auth/me").GetProperty("get").GetProperty("security");
-        var schemeName = security.EnumerateArray().First().EnumerateObject().First().Name;
-
-        var scheme = doc.GetProperty("components").GetProperty("securitySchemes").GetProperty(schemeName);
-        scheme.GetProperty("type").GetString().ShouldBe("http");
-        scheme.GetProperty("scheme").GetString().ShouldBe("bearer", StringCompareShould.IgnoreCase);
-
-        var register = paths.GetProperty("/auth/register").GetProperty("post");
-        (!register.TryGetProperty("security", out var s) || s.GetArrayLength() == 0).ShouldBeTrue();
+        paths.TryGetProperty("/auth/logout", out _).ShouldBeTrue();
     }
 
     /// <summary>

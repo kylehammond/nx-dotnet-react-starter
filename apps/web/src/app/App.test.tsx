@@ -1,35 +1,30 @@
-import { act, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { createMemoryHistory } from '@tanstack/react-router';
-import { getToken, setToken } from '../shared/api/session';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { stubApi } from '../shared/test/api';
-import { renderWithProviders } from '../shared/test/render';
 import { App } from './App';
-import { createAppRouter } from './router';
+import { createQueryClient } from './queryClient';
 
 const health = { 'GET /health': { body: { status: 'ok' } } };
-const me = { 'GET /auth/me': { body: { id: '1', email: 'a@example.com' } } };
-const login = { 'POST /auth/login': { body: { token: 'jwt' } } };
+const signedOut = { ...health, 'GET /auth/me': { status: 401 } };
+const signedIn = {
+  ...health,
+  'GET /auth/me': { body: { id: '1', login: 'octocat' } },
+  'POST /auth/logout': { status: 204 },
+};
 
 function renderAt(path: string) {
-  const router = createAppRouter(createMemoryHistory({ initialEntries: [path] }));
-  renderWithProviders(<App router={router} />);
-  return router;
-}
-
-async function submit(button: string) {
-  await userEvent.type(await screen.findByLabelText(/Email/), 'a@example.com');
-  await userEvent.type(screen.getByLabelText(/Password/, { selector: 'input' }), 'password1');
-  await userEvent.click(screen.getByRole('button', { name: button }));
+  const history = createMemoryHistory({ initialEntries: [path] });
+  render(<App queryClient={createQueryClient()} history={history} />);
+  return history;
 }
 
 afterEach(() => {
-  act(() => setToken(null));
   vi.unstubAllGlobals();
 });
 
 it('shows the home page and a connected API', async () => {
-  stubApi(health);
+  stubApi(signedOut);
   renderAt('/');
   expect(await screen.findByRole('heading', { name: 'Welcome' })).toBeInTheDocument();
   expect(await screen.findByText('API: connected')).toBeInTheDocument();
@@ -42,52 +37,36 @@ it('shows when the API is down, even if the error has no body', async () => {
 });
 
 it('sends signed-out visitors from the account page to sign in', async () => {
-  stubApi(health);
-  const router = renderAt('/account');
-  expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
-  expect(router.state.location.pathname).toBe('/login');
+  stubApi(signedOut);
+  const history = renderAt('/account');
+  expect(await screen.findByRole('link', { name: 'Sign in with GitHub' })).toHaveAttribute('href', '/api/auth/login');
+  expect(history.location.pathname).toBe('/login');
 });
 
-it('signs in, shows the account, and signs out', async () => {
-  stubApi({ ...health, ...login, ...me });
-  const router = renderAt('/login');
-  await submit('Sign in');
-
-  expect(await screen.findByText('Signed in as a@example.com')).toBeInTheDocument();
-  expect(router.state.location.pathname).toBe('/account');
-
-  await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
-  expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
-  expect(getToken()).toBeNull();
+it('explains a sign-in that did not finish', async () => {
+  stubApi(signedOut);
+  renderAt('/login?failed=true');
+  expect(await screen.findByRole('alert')).toHaveTextContent("Signing in with GitHub didn't finish");
 });
 
-it('explains a wrong password', async () => {
-  stubApi({ ...health, 'POST /auth/login': { status: 401 } });
+it('sends signed-in visitors from sign in to their account', async () => {
+  stubApi(signedIn);
   renderAt('/login');
-  await submit('Sign in');
-  expect(await screen.findByRole('alert')).toHaveTextContent('Wrong email or password.');
-  expect(getToken()).toBeNull();
+  expect(await screen.findByText('Signed in as octocat')).toBeInTheDocument();
 });
 
-it('registers and goes straight to the account', async () => {
-  stubApi({ ...health, ...login, ...me, 'POST /auth/register': { status: 201, body: { id: '1', email: 'a@example.com' } } });
-  renderAt('/register');
-  await submit('Register');
-  expect(await screen.findByText('Signed in as a@example.com')).toBeInTheDocument();
-});
-
-it("shows the API's validation errors next to the field", async () => {
-  const errors = { email: ['Email is already registered.'] };
-  stubApi({ ...health, 'POST /auth/register': { status: 409, body: { statusCode: 409, message: 'Nope', errors } } });
-  renderAt('/register');
-  await submit('Register');
-  expect(await screen.findByText('Email is already registered.')).toBeInTheDocument();
-});
-
-it('signs out when the API rejects the token', async () => {
-  stubApi({ ...health, 'GET /auth/me': { status: 401 } });
-  setToken('expired');
-  renderAt('/account');
+it('signs out', async () => {
+  stubApi(signedIn);
+  const history = renderAt('/account');
+  await userEvent.click(await screen.findByRole('button', { name: 'Sign out' }));
   expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
-  expect(getToken()).toBeNull();
+  expect(history.location.pathname).toBe('/login');
+});
+
+it('stays signed in and says so when signing out fails', async () => {
+  stubApi({ ...signedIn, 'POST /auth/logout': { status: 500 } });
+  renderAt('/account');
+  await userEvent.click(await screen.findByRole('button', { name: 'Sign out' }));
+  expect(await screen.findByText(/Something went wrong/)).toBeInTheDocument();
+  expect(screen.getByText('Signed in as octocat')).toBeInTheDocument();
 });

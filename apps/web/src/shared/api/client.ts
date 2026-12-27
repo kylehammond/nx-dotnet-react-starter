@@ -1,26 +1,21 @@
 import { createApiClient } from '@app/api-client';
 import createQueryHooks from 'openapi-react-query';
-import { getToken, setToken } from './session';
+import type { ApiError } from './errors';
 
 export const api = createApiClient({
   baseUrl: `${window.location.origin}/api`,
-  getToken,
   fetch: (request) => globalThis.fetch(request),
 });
 
 api.use({
-  async onResponse({ request, response }) {
-    if (response.ok) return;
-
-    // The token expired or was rejected.
-    if (response.status === 401 && request.headers.has('Authorization')) setToken(null);
-
+  async onResponse({ response }) {
     // openapi-react-query treats an error without a body as a success, so give it one.
-    if (await response.clone().text()) return;
-    return Response.json(
-      { statusCode: response.status, message: 'Something went wrong. Try again in a moment.', errors: {} },
-      { status: response.status },
-    );
+    if (response.ok || (await response.clone().text())) return;
+    const error: ApiError = {
+      statusCode: response.status,
+      message: 'Something went wrong. Try again in a moment.',
+    };
+    return Response.json(error, { status: response.status });
   },
 });
 

@@ -44,6 +44,11 @@ Explain Claude-Code-specific concepts briefly when they come up; don't explain g
 - `docker compose up -d`, then `pnpm nx serve api` (port 5031) and `pnpm nx serve web` (port 5173, proxies `/api` to the API).
 - `pnpm nx run web:e2e` starts everything it needs on ports 5032 and 5174 with its own `app_e2e` database (needs Docker).
 
+## GitHub login
+- The API runs the whole sign-in (`apps/api/Features/Auth/GitHubLogin.cs`) and sets an HttpOnly session cookie. The web app never sees a token; it asks `/api/auth/me` who is signed in.
+- Local setup, once: create an OAuth app at https://github.com/settings/developers with homepage `http://localhost:5173` and callback `http://localhost:5173/api/auth/github/callback`. Then, in `apps/api`: `dotnet user-secrets set "Auth:GitHub:ClientId" "<id>"` and `dotnet user-secrets set "Auth:GitHub:ClientSecret" "<secret>"`. Never put the secret in the repo.
+- Tests use stand-ins for GitHub: `libs/dotnet/api.tests/FakeGitHub.cs` and `apps/web/e2e/fake-github.mjs`.
+
 ## Web conventions
 - Call the API with the `$api` hooks from `apps/web/src/shared/api/client.ts`. Routes are defined in code in `apps/web/src/app/router.tsx`; features own their pages.
 

@@ -1,22 +1,16 @@
-import { useQueryClient } from '@tanstack/react-query';
-import { RouterProvider } from '@tanstack/react-router';
-import { useEffect } from 'react';
-import { $api } from '../shared/api/client';
-import { subscribeToSession } from '../shared/api/session';
-import type { AppRouter } from './router';
+import { MantineProvider } from '@mantine/core';
+import { QueryClientProvider, type QueryClient } from '@tanstack/react-query';
+import { RouterProvider, type RouterHistory } from '@tanstack/react-router';
+import { useState } from 'react';
+import { createAppRouter } from './router';
 
-export function App({ router }: { router: AppRouter }) {
-  const queryClient = useQueryClient();
-
-  useEffect(
-    () =>
-      subscribeToSession(() => {
-        // Never show one user's details to the next.
-        queryClient.removeQueries({ queryKey: $api.queryOptions('get', '/auth/me').queryKey });
-        void router.invalidate();
-      }),
-    [queryClient, router],
+export function App({ queryClient, history }: { queryClient: QueryClient; history?: RouterHistory }) {
+  const [router] = useState(() => createAppRouter(queryClient, history));
+  return (
+    <QueryClientProvider client={queryClient}>
+      <MantineProvider>
+        <RouterProvider router={router} />
+      </MantineProvider>
+    </QueryClientProvider>
   );
-
-  return <RouterProvider router={router} />;
 }

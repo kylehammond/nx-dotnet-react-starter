@@ -1,22 +1,16 @@
-import { useSyncExternalStore } from 'react';
+import { queryOptions, useQuery } from '@tanstack/react-query';
+import { api } from './client';
 
-// Kept in memory only, so refreshing the page signs you out.
-let token: string | null = null;
-const listeners = new Set<() => void>();
+/** Who is signed in, or null. The session itself is a cookie that only the API can read. */
+export const sessionQuery = queryOptions({
+  queryKey: ['session'],
+  queryFn: async ({ signal }) => {
+    const { data, error, response } = await api.GET('/auth/me', { signal });
+    if (response.status === 401) return null;
+    if (!data) throw error;
+    return data;
+  },
+  staleTime: 60_000,
+});
 
-export const getToken = () => token;
-
-export function setToken(next: string | null) {
-  if (next === token) return;
-  token = next;
-  listeners.forEach((listener) => listener());
-}
-
-export function subscribeToSession(listener: () => void) {
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-}
-
-export const useIsSignedIn = () => useSyncExternalStore(subscribeToSession, getToken) !== null;
+export const useSession = () => useQuery(sessionQuery).data ?? null;

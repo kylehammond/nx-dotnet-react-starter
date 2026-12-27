@@ -3,7 +3,9 @@ namespace Api.Features.Auth;
 public sealed class User
 {
     public Guid Id { get; init; } = Guid.NewGuid();
-    public required string Email { get; init; }
-    public required string PasswordHash { get; set; }
+
+    /// <summary>GitHub's own ID, which never changes; people can rename their login.</summary>
+    public required long GitHubId { get; init; }
+    public required string Login { get; set; }
     public DateTimeOffset CreatedAt { get; init; } = DateTimeOffset.UtcNow;
 }

@@ -1,46 +1,32 @@
-using Api.Data;
+using AspNet.Security.OAuth.GitHub;
 using FastEndpoints;
-using FastEndpoints.Security;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authentication;
 
 namespace Api.Features.Auth.Login;
 
-public sealed record LoginRequest(string Email, string Password);
-
-public sealed record LoginResponse(string Token);
-
-public sealed class LoginEndpoint(AppDbContext db, IConfiguration config) : Endpoint<LoginRequest, LoginResponse>
+/// <summary>Visited by the browser as a page, not called by the web client: it redirects to GitHub.</summary>
+public sealed class LoginEndpoint(IAuthenticationSchemeProvider schemes) : EndpointWithoutRequest
 {
     public override void Configure()
     {
-        Post("/auth/login");
+        Get("/auth/login");
         AllowAnonymous();
-        Description(b => b.Produces(StatusCodes.Status401Unauthorized));
+        Description(b => b.ExcludeFromDescription());
     }
 
-    public override async Task HandleAsync(LoginRequest req, CancellationToken ct)
+    public override async Task HandleAsync(CancellationToken ct)
     {
-        var email = req.Email.Trim().ToLowerInvariant();
-        var user = await db.Users().FirstOrDefaultAsync(u => u.Email == email, ct);
-
-        var ok = user is not null &&
-                 new PasswordHasher<User>().VerifyHashedPassword(user, user.PasswordHash, req.Password)
-                     != PasswordVerificationResult.Failed;
-        if (!ok)
+        if (await schemes.GetSchemeAsync(GitHubAuthenticationDefaults.AuthenticationScheme) is null)
         {
-            await Send.UnauthorizedAsync(ct);
+            await Send.StringAsync(
+                "GitHub login isn't set up on this machine. See \"GitHub login\" in CLAUDE.md.",
+                StatusCodes.Status503ServiceUnavailable,
+                cancellation: ct);
             return;
         }
 
-        var token = JwtBearer.CreateToken(o =>
-        {
-            o.SigningKey = config["Auth:JwtKey"]!;
-            o.ExpireAt = DateTime.UtcNow.AddHours(1);
-            o.User.Claims.Add(("sub", user!.Id.ToString()));
-            o.User.Claims.Add(("email", user.Email));
-        });
-
-        await Send.OkAsync(new LoginResponse(token), ct);
+        await Send.ResultAsync(Results.Challenge(
+            new AuthenticationProperties { RedirectUri = "/account", IsPersistent = true },
+            [GitHubAuthenticationDefaults.AuthenticationScheme]));
     }
 }

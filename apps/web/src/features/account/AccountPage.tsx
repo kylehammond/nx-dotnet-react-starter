@@ -1,19 +1,27 @@
-import { Alert, Button, Group, Loader, Stack, Text, Title } from '@mantine/core';
+import { Alert, Button, Group, Stack, Text, Title } from '@mantine/core';
+import { useQueryClient } from '@tanstack/react-query';
+import { Navigate } from '@tanstack/react-router';
 import { $api } from '../../shared/api/client';
-import { toErrorResponse } from '../../shared/api/errors';
-import { setToken } from '../../shared/api/session';
+import { toApiError } from '../../shared/api/errors';
+import { sessionQuery, useSession } from '../../shared/api/session';
 
 export function AccountPage() {
-  const me = $api.useQuery('get', '/auth/me');
+  const queryClient = useQueryClient();
+  const session = useSession();
+  const logout = $api.useMutation('post', '/auth/logout', {
+    onSuccess: () => queryClient.setQueryData(sessionQuery.queryKey, null),
+  });
+
+  // Signed out here, or the session expired.
+  if (!session) return <Navigate to="/login" />;
 
   return (
     <Stack>
       <Title order={2}>Account</Title>
-      {me.isPending && <Loader aria-label="Loading account" />}
-      {me.isError && <Alert color="red">{toErrorResponse(me.error).message}</Alert>}
-      {me.isSuccess && <Text>Signed in as {me.data.email}</Text>}
+      <Text>Signed in as {session.login}</Text>
+      {logout.isError && <Alert color="red">{toApiError(logout.error).message}</Alert>}
       <Group>
-        <Button variant="default" onClick={() => setToken(null)}>
+        <Button variant="default" loading={logout.isPending} onClick={() => logout.mutate({})}>
           Sign out
         </Button>
       </Group>
