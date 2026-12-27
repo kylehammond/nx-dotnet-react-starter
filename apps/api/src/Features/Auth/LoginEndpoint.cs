@@ -2,6 +2,7 @@ using Api.Hosting;
 using Connectors.GitHub;
 using FastEndpoints;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace Api.Features.Auth;
 
@@ -27,10 +28,14 @@ public sealed class LoginEndpoint(IAuthenticationSchemeProvider schemes) : Endpo
             return;
         }
 
+        // Only ever go on to a page of our own, or the link could be used to send people somewhere else.
+        var next = Query<string>("next", isRequired: false);
+        if (!RedirectHttpResult.IsLocalUrl(next)) next = "/account";
+
         // Always start a new session, rather than reusing one this browser already had.
         await HttpContext.SignOutAsync();
         await Send.ResultAsync(Results.Challenge(
-            new AuthenticationProperties { RedirectUri = "/account", IsPersistent = true },
+            new AuthenticationProperties { RedirectUri = next, IsPersistent = true },
             [GitHubConnector.Scheme]));
     }
 }

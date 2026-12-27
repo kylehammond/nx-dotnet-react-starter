@@ -4,14 +4,17 @@ import {
   createRootRouteWithContext,
   createRoute,
   createRouter,
+  Navigate,
+  Outlet,
   redirect,
   type RouterHistory,
+  useRouterState,
 } from '@tanstack/react-router';
 import { AccountPage } from '../features/account/AccountPage';
-import { LoginPage } from '../features/auth/LoginPage';
+import { isLoginProblem, LoginPage, type LoginProblem } from '../features/auth/LoginPage';
 import { HomePage } from '../features/home/HomePage';
 import { toApiError } from '../shared/api/errors';
-import { sessionQuery } from '../shared/api/session';
+import { loadSession, useSession } from '../shared/api/session';
 import { AppLayout } from './AppLayout';
 import { NotFoundPage } from './NotFoundPage';
 
@@ -26,26 +29,41 @@ const homeRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', comp
 const loginRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/login',
-  // The API adds ?failed=true when signing in with GitHub didn't work.
-  validateSearch: (search): { failed?: boolean } => (search.failed === true ? { failed: true } : {}),
+  // The API adds `problem` when signing in didn't work. `next` is the page to go to afterwards.
+  validateSearch: (search): { problem?: LoginProblem; next?: string } => ({
+    ...(isLoginProblem(search.problem) && { problem: search.problem }),
+    ...(typeof search.next === 'string' && { next: search.next }),
+  }),
   beforeLoad: async ({ context }) => {
-    if (await context.queryClient.ensureQueryData(sessionQuery)) throw redirect({ to: '/account' });
+    if (await loadSession(context.queryClient)) throw redirect({ to: '/account' });
   },
   component: function Login() {
-    return <LoginPage failed={loginRoute.useSearch().failed} />;
+    return <LoginPage {...loginRoute.useSearch()} />;
   },
 });
 
-const accountRoute = createRoute({
+/** Signing in leads to the account page unless told otherwise. */
+const loginFor = (path: string) =>
+  ({ to: '/login', search: path === '/account' ? {} : { next: path } }) as const;
+
+/** Parent of every page that needs someone signed in. */
+const signedInRoute = createRoute({
   getParentRoute: () => rootRoute,
-  path: '/account',
-  beforeLoad: async ({ context }) => {
-    if (!(await context.queryClient.ensureQueryData(sessionQuery))) throw redirect({ to: '/login' });
+  id: 'signed-in',
+  beforeLoad: async ({ context, location }) => {
+    if (!(await loadSession(context.queryClient))) throw redirect(loginFor(location.pathname));
   },
-  component: AccountPage,
+  component: function SignedIn() {
+    // The page being left, not the login page we may already be on the way to.
+    const pathname = useRouterState({ select: (s) => s.resolvedLocation?.pathname ?? s.location.pathname });
+    // They signed out, or the session ended while the page was open.
+    return useSession() ? <Outlet /> : <Navigate {...loginFor(pathname)} />;
+  },
 });
 
-const routeTree = rootRoute.addChildren([homeRoute, loginRoute, accountRoute]);
+const accountRoute = createRoute({ getParentRoute: () => signedInRoute, path: '/account', component: AccountPage });
+
+const routeTree = rootRoute.addChildren([homeRoute, loginRoute, signedInRoute.addChildren([accountRoute])]);
 
 export const createAppRouter = (queryClient: QueryClient, history?: RouterHistory) =>
   createRouter({

@@ -2,13 +2,14 @@ using System.Security.Claims;
 using Connectors.GitHub;
 using Connectors.Postgres;
 using Connectors.Postgres.Users;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 
 namespace Api.Features.Auth;
 
 /// <summary>GitHub proves who someone is; our own session is an HttpOnly cookie. No tokens reach the browser.</summary>
-public static class GitHubLogin
+public static partial class GitHubLogin
 {
     public const string LoginClaim = "login";
     private const string Settings = "Connectors:GitHub";
@@ -41,9 +42,25 @@ public static class GitHubLogin
                 o.Events.OnRedirectToAccessDenied = ctx => Status(ctx.Response, StatusCodes.Status403Forbidden);
             })
             // Without credentials the rest of the API still runs; LoginEndpoint explains what's missing.
-            .AddGitHubConnector(config.GetSection(Settings), secure, "/login?failed=true", GetClaimsAsync);
+            .AddGitHubConnector(config.GetSection(Settings), secure, FailureUrl, GetClaimsAsync);
         return services;
     }
+
+    /// <summary>The login page explains each problem; see LoginPage.tsx.</summary>
+    public static string ProblemUrl(string problem) => $"/login?problem={problem}";
+
+    private static string FailureUrl(HttpContext http, Exception? failure)
+    {
+        if (failure is null) return ProblemUrl("cancelled");
+
+        // GitHub turning us down, or an attempt that expired, is a warning. Anything else is our own fault.
+        var level = failure.GetBaseException() is AuthenticationFailureException ? LogLevel.Warning : LogLevel.Error;
+        LogFailed(http.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(GitHubLogin)), level, failure);
+        return ProblemUrl("failed");
+    }
+
+    [LoggerMessage(Message = "Signing in with GitHub failed")]
+    private static partial void LogFailed(ILogger logger, LogLevel level, Exception failure);
 
     /// <summary>Finds or creates our own user for the GitHub account.</summary>
     private static async Task<IEnumerable<Claim>> GetClaimsAsync(HttpContext http, GitHubUser gitHub)

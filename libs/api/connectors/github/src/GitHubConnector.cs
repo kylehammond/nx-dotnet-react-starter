@@ -20,13 +20,13 @@ public static class GitHubConnector
     /// <summary>
     /// Adds signing in with GitHub, or does nothing when <paramref name="settings"/> has no ClientId and ClientSecret.
     /// </summary>
-    /// <param name="failedUrl">Where to send people who cancel, or whose attempt expires.</param>
+    /// <param name="onFailure">Given what went wrong, says where to send them. It gets null when they cancelled.</param>
     /// <param name="getClaims">Turns the GitHub user into the claims to keep in the session.</param>
     public static AuthenticationBuilder AddGitHubConnector(
         this AuthenticationBuilder auth,
         IConfigurationSection settings,
         CookieSecurePolicy secure,
-        string failedUrl,
+        Func<HttpContext, Exception?, string> onFailure,
         Func<HttpContext, GitHubUser, Task<IEnumerable<Claim>>> getClaims)
     {
         if (!IsConfigured(settings)) return auth;
@@ -45,9 +45,15 @@ public static class GitHubConnector
                 ctx.Principal = new ClaimsPrincipal(
                     new ClaimsIdentity(await getClaims(ctx.HttpContext, user), ctx.Scheme.Name));
             };
+            o.Events.OnAccessDenied = ctx =>
+            {
+                ctx.Response.Redirect(onFailure(ctx.HttpContext, null));
+                ctx.HandleResponse();
+                return Task.CompletedTask;
+            };
             o.Events.OnRemoteFailure = ctx =>
             {
-                ctx.Response.Redirect(failedUrl);
+                ctx.Response.Redirect(onFailure(ctx.HttpContext, ctx.Failure));
                 ctx.HandleResponse();
                 return Task.CompletedTask;
             };

@@ -1,5 +1,5 @@
 import { createMemoryHistory } from '@tanstack/react-router';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { stubApi } from '../shared/test/api';
 import { App } from './App';
@@ -44,16 +44,51 @@ it('sends signed-out visitors from the account page to sign in', async () => {
   expect(history.location.pathname).toBe('/login');
 });
 
-it('explains a sign-in that did not finish', async () => {
+it('explains a sign-in that was cancelled', async () => {
   stubApi(signedOut);
-  renderAt('/login?failed=true');
-  expect(await screen.findByRole('alert')).toHaveTextContent("Signing in with GitHub didn't finish");
+  renderAt('/login?problem=cancelled');
+  expect(await screen.findByRole('alert')).toHaveTextContent('You cancelled');
 });
 
 it('sends signed-in visitors from sign in to their account', async () => {
   stubApi(signedIn);
   renderAt('/login');
   expect(await screen.findByText('Signed in as octocat')).toBeInTheDocument();
+});
+
+it('comes back to the page someone wanted', async () => {
+  stubApi(signedOut);
+  renderAt('/login?next=/some/page');
+  expect(await screen.findByRole('link', { name: 'Sign in with GitHub' })).toHaveAttribute(
+    'href',
+    '/api/auth/login?next=%2Fsome%2Fpage',
+  );
+});
+
+it('greets signed-in visitors on the home page', async () => {
+  stubApi(signedIn);
+  renderAt('/');
+  expect(await screen.findByText(/Welcome back, octocat/)).toBeInTheDocument();
+  expect(screen.queryByText(/Sign in with GitHub/)).not.toBeInTheDocument();
+});
+
+it('goes to sign in when an action finds the session has ended', async () => {
+  stubApi(signedIn);
+  const history = renderAt('/account');
+  const button = await screen.findByRole('button', { name: 'Sign out everywhere' });
+  stubApi({ ...signedOut, 'POST /auth/logout-everywhere': { status: 401 } });
+  await userEvent.click(button);
+  expect(await screen.findByRole('link', { name: 'Sign in with GitHub' })).toBeInTheDocument();
+  expect(history.location.pathname).toBe('/login');
+});
+
+it('notices a session that ended elsewhere when opening a page', async () => {
+  stubApi(signedIn);
+  const history = renderAt('/');
+  const account = await screen.findByRole('link', { name: 'Account' });
+  stubApi(signedOut);
+  await userEvent.click(account);
+  await waitFor(() => expect(history.location.pathname).toBe('/login'));
 });
 
 it.each(['Sign out', 'Sign out everywhere'])('signs out with "%s"', async (button) => {

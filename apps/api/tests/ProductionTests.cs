@@ -103,7 +103,7 @@ public sealed class ProductionTests(ProductionApiFactory factory) : IClassFixtur
         for (var i = 0; i < LoginRateLimit.PerMinute; i++)
             (await client.GetAsync("/api/auth/login", Ct)).StatusCode.ShouldBe(HttpStatusCode.Redirect);
 
-        (await client.GetAsync("/api/auth/login", Ct)).StatusCode.ShouldBe(HttpStatusCode.TooManyRequests);
+        (await client.GetAsync("/api/auth/login", Ct)).Headers.Location!.ToString().ShouldBe("/login?problem=busy");
     }
 
     [Fact]

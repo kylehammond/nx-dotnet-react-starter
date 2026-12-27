@@ -23,7 +23,7 @@ test('cancelling on GitHub explains what happened', async ({ page }) => {
   await page.goto('/login');
   await page.getByRole('link', { name: 'Sign in with GitHub' }).click();
   await page.getByRole('link', { name: 'Cancel' }).click();
-  await expect(page.getByRole('alert')).toContainText("didn't finish");
+  await expect(page.getByRole('alert')).toContainText('You cancelled');
 });
 
 test('signing out everywhere ends the session in other browsers too', async ({ browser }) => {

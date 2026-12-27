@@ -1,6 +1,5 @@
 import { Alert, Button, Group, Stack, Text } from '@mantine/core';
 import { useQueryClient } from '@tanstack/react-query';
-import { Navigate } from '@tanstack/react-router';
 import { $api } from '../../shared/api/client';
 import { toApiError } from '../../shared/api/errors';
 import { sessionQuery, useSession } from '../../shared/api/session';
@@ -14,13 +13,10 @@ export function AccountPage() {
   const logoutEverywhere = $api.useMutation('post', '/auth/logout-everywhere', { onSuccess });
   const error = logout.error ?? logoutEverywhere.error;
 
-  // Signed out here, or the session expired.
-  if (!session) return <Navigate to="/login" />;
-
   return (
     <Stack>
       <PageTitle>Account</PageTitle>
-      <Text>Signed in as {session.login}</Text>
+      <Text>Signed in as {session?.login}</Text>
       {error && <Alert color="red">{toApiError(error).message}</Alert>}
       <Group>
         <Button variant="default" loading={logout.isPending} onClick={() => logout.mutate({})}>

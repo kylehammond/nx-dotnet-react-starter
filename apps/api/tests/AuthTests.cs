@@ -78,8 +78,22 @@ public sealed class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var state = Uri.EscapeDataString((await StartAsync(_client))["state"]);
         var res = await _client.GetAsync($"/api/auth/github/callback?error=access_denied&state={state}", Ct);
 
-        res.Headers.Location!.OriginalString.ShouldBe("/login?failed=true");
+        res.Headers.Location!.OriginalString.ShouldBe("/login?problem=cancelled");
         (await _client.GetAsync("/api/auth/me", Ct)).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+    }
+
+    [Theory]
+    [InlineData("/some/page?tab=1", "/some/page?tab=1")]
+    [InlineData("https://evil.example.com", "/account")]
+    [InlineData("//evil.example.com", "/account")]
+    [InlineData("/\\evil.example.com", "/account")]
+    public async Task Signing_in_continues_to_the_page_you_wanted_but_never_another_site(string next, string expected)
+    {
+        var start = await _client.GetAsync($"/api/auth/login?next={Uri.EscapeDataString(next)}", Ct);
+        var state = QueryHelpers.ParseQuery(start.Headers.Location!.Query)["state"].ToString();
+        var res = await _client.GetAsync($"/api/auth/github/callback?code=abc&state={Uri.EscapeDataString(state)}", Ct);
+
+        res.Headers.Location!.OriginalString.ShouldBe(expected);
     }
 
     [Fact]
@@ -88,7 +102,7 @@ public sealed class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var state = Uri.EscapeDataString((await StartAsync(NewBrowser(factory)))["state"]);
         var res = await _client.GetAsync($"/api/auth/github/callback?code=abc&state={state}", Ct);
 
-        res.Headers.Location!.OriginalString.ShouldBe("/login?failed=true");
+        res.Headers.Location!.OriginalString.ShouldBe("/login?problem=failed");
         (await _client.GetAsync("/api/auth/me", Ct)).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
     }
 

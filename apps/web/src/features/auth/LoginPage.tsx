@@ -1,19 +1,29 @@
 import { Alert, Button, Group, Stack, Text } from '@mantine/core';
 import { PageTitle } from '../../shared/ui/PageTitle';
 
-export function LoginPage({ failed }: { failed?: boolean }) {
+const problems = {
+  cancelled: 'You cancelled signing in with GitHub.',
+  failed: "Something went wrong and you weren't signed in. Try again.",
+  busy: 'Too many tries. Wait a minute, then try again.',
+};
+export type LoginProblem = keyof typeof problems;
+
+export const isLoginProblem = (value: unknown): value is LoginProblem =>
+  typeof value === 'string' && Object.hasOwn(problems, value);
+
+export function LoginPage({ problem, next }: { problem?: LoginProblem; next?: string }) {
   return (
     <Stack maw={400}>
       <PageTitle>Sign in</PageTitle>
-      {failed && (
-        <Alert color="red" role="alert">
-          Signing in with GitHub didn't finish. Try again.
+      {problem && (
+        <Alert color={problem === 'cancelled' ? 'gray' : 'red'} role="alert">
+          {problems[problem]}
         </Alert>
       )}
       <Text>We only see your public GitHub profile.</Text>
       <Group>
         {/* A normal page visit, not an API call: the API redirects to GitHub and back. */}
-        <Button component="a" href="/api/auth/login">
+        <Button component="a" href={`/api/auth/login${next ? `?next=${encodeURIComponent(next)}` : ''}`}>
           Sign in with GitHub
         </Button>
       </Group>
