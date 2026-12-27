@@ -13,7 +13,7 @@ test('sign in with GitHub, stay signed in after a refresh, and sign out', async 
   await page.reload();
   await expect(page.getByText('Signed in as octocat')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Sign out' }).click();
+  await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await expect(page).toHaveURL('/login');
   await page.goto('/account');
   await expect(page).toHaveURL('/login');
@@ -24,4 +24,22 @@ test('cancelling on GitHub explains what happened', async ({ page }) => {
   await page.getByRole('link', { name: 'Sign in with GitHub' }).click();
   await page.getByRole('link', { name: 'Cancel' }).click();
   await expect(page.getByRole('alert')).toContainText("didn't finish");
+});
+
+test('signing out everywhere ends the session in other browsers too', async ({ browser }) => {
+  const signIn = async () => {
+    const page = await (await browser.newContext()).newPage();
+    await page.goto('/login');
+    await page.getByRole('link', { name: 'Sign in with GitHub' }).click();
+    await page.getByRole('link', { name: 'Authorize' }).click();
+    await expect(page.getByText('Signed in as')).toBeVisible();
+    return page;
+  };
+  const [here, elsewhere] = [await signIn(), await signIn()];
+
+  await here.getByRole('button', { name: 'Sign out everywhere' }).click();
+  await expect(here).toHaveURL('/login');
+
+  await elsewhere.reload();
+  await expect(elsewhere).toHaveURL('/login');
 });

@@ -17,7 +17,7 @@ A small full-stack starter: a .NET API and a React web app in one Nx monorepo, w
 A few things worth a look:
 
 - **Typed from end to end.** The web client is generated from the API's OpenAPI document. If the two drift apart, the API tests or the client build fail.
-- **No tokens in the browser.** The API runs the whole sign-in, so page scripts never see one. See [`GitHubLogin.cs`](apps/api/Features/Auth/GitHubLogin.cs).
+- **No tokens in the browser.** The API runs the whole sign-in, so page scripts never see one. Sessions live in Postgres, so signing out really ends them. See [`GitHubLogin.cs`](apps/api/Features/Auth/GitHubLogin.cs).
 - **One connector per outside system.** Postgres and GitHub each have their own project in [`libs/dotnet/connectors`](libs/dotnet/connectors), and the build fails if they reach into each other or the API.
 - **Organized by feature,** not by layer, in both the API and the web app.
 - **Cautious dependencies.** New npm versions must be at least three days old, and install scripts are blocked unless allowed.

@@ -11,6 +11,7 @@ const signedIn = {
   ...health,
   'GET /auth/me': { body: { id: '1', login: 'octocat' } },
   'POST /auth/logout': { status: 204 },
+  'POST /auth/logout-everywhere': { status: 204 },
 };
 
 function renderAt(path: string) {
@@ -55,10 +56,10 @@ it('sends signed-in visitors from sign in to their account', async () => {
   expect(await screen.findByText('Signed in as octocat')).toBeInTheDocument();
 });
 
-it('signs out', async () => {
+it.each(['Sign out', 'Sign out everywhere'])('signs out with "%s"', async (button) => {
   stubApi(signedIn);
   const history = renderAt('/account');
-  await userEvent.click(await screen.findByRole('button', { name: 'Sign out' }));
+  await userEvent.click(await screen.findByRole('button', { name: button }));
   expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
   expect(history.location.pathname).toBe('/login');
 });

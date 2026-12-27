@@ -34,6 +34,7 @@ public static class GitHubLogin
                 o.Cookie.SameSite = SameSiteMode.Lax;
                 o.Cookie.SecurePolicy = secure;
                 o.ExpireTimeSpan = TimeSpan.FromDays(14);
+                o.SessionStore = new SessionStore();
 
                 // This is an API: answer with a status code rather than redirecting to a login page.
                 o.Events.OnRedirectToLogin = ctx => Status(ctx.Response, StatusCodes.Status401Unauthorized);
@@ -57,8 +58,11 @@ public static class GitHubLogin
             user.Login = gitHub.Login;
         await db.SaveChangesAsync(ct);
 
-        return [new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()), new Claim(LoginClaim, user.Login)];
+        return ClaimsFor(user);
     }
+
+    public static IEnumerable<Claim> ClaimsFor(User user) =>
+        [new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()), new Claim(LoginClaim, user.Login)];
 
     private static Task Status(HttpResponse response, int status)
     {

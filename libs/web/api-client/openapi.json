@@ -54,6 +54,22 @@
         }
       }
     },
+    "/auth/logout-everywhere": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "operationId": "ApiFeaturesAuthLogoutEverywhereLogoutEverywhereEndpoint",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
     "/auth/logout": {
       "post": {
         "tags": [

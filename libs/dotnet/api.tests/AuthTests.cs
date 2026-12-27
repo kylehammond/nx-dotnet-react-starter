@@ -1,8 +1,11 @@
 using System.Net;
 using System.Net.Http.Json;
 using Api.Features.Auth.Me;
+using Connectors.Postgres;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Shouldly;
 
 namespace Api.Tests;
@@ -95,6 +98,86 @@ public sealed class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
         await SignInAsync(_client, 300, "octocat");
         (await _client.PostAsync("/api/auth/logout", null, Ct)).StatusCode.ShouldBe(HttpStatusCode.NoContent);
         (await _client.GetAsync("/api/auth/me", Ct)).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task A_copied_cookie_stops_working_after_signing_out()
+    {
+        var copy = SessionCookie(await SignInAsync(_client, 400, "octocat"));
+        (await GetMeWithAsync(copy)).ShouldBe(HttpStatusCode.OK);
+
+        await _client.PostAsync("/api/auth/logout", null, Ct);
+
+        (await GetMeWithAsync(copy)).ShouldBe(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task Signing_out_everywhere_ends_all_of_that_users_sessions_and_no_one_elses()
+    {
+        var (otherBrowser, otherUser) = (NewBrowser(factory), NewBrowser(factory));
+        await SignInAsync(_client, 500, "octocat");
+        await SignInAsync(otherBrowser, 500, "octocat");
+        await SignInAsync(otherUser, 501, "hubot");
+
+        (await _client.PostAsync("/api/auth/logout-everywhere", null, Ct)).StatusCode.ShouldBe(HttpStatusCode.NoContent);
+
+        (await _client.GetAsync("/api/auth/me", Ct)).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+        (await otherBrowser.GetAsync("/api/auth/me", Ct)).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+        (await GetMeAsync(otherUser))!.Login.ShouldBe("hubot");
+    }
+
+    [Fact]
+    public async Task Signing_out_everywhere_needs_a_session() =>
+        (await _client.PostAsync("/api/auth/logout-everywhere", null, Ct)).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+
+    [Fact]
+    public async Task An_earlier_session_in_the_browser_is_never_passed_to_the_next_user()
+    {
+        var earlier = SessionCookie(await SignInAsync(_client, 600, "first"));
+        await SignInAsync(_client, 601, "second");
+
+        (await GetMeAsync(_client))!.Login.ShouldBe("second");
+        (await GetMeWithAsync(earlier)).ShouldBe(HttpStatusCode.Unauthorized);
+    }
+
+    [Fact]
+    public async Task Sessions_expire_and_are_extended_while_in_use()
+    {
+        var cookie = SessionCookie(await SignInAsync(_client, 700, "octocat"));
+        var now = DateTimeOffset.UtcNow;
+
+        await SetSessionTimesAsync(700, now.AddDays(-13), now.AddDays(1));
+        (await GetMeWithAsync(cookie)).ShouldBe(HttpStatusCode.OK);
+        (await GetExpiryAsync(700)).ShouldBeGreaterThan(now.AddDays(13));
+
+        await SetSessionTimesAsync(700, now.AddDays(-15), now.AddDays(-1));
+        (await GetMeWithAsync(cookie)).ShouldBe(HttpStatusCode.Unauthorized);
+    }
+
+    private static string SessionCookie(HttpResponseMessage res) =>
+        res.Headers.GetValues("Set-Cookie").Single(c => c.StartsWith("session=")).Split(';')[0];
+
+    private async Task<HttpStatusCode> GetMeWithAsync(string cookie)
+    {
+        var client = factory.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false });
+        using var req = new HttpRequestMessage(HttpMethod.Get, "/api/auth/me");
+        req.Headers.Add("Cookie", cookie);
+        return (await client.SendAsync(req, Ct)).StatusCode;
+    }
+
+    private async Task SetSessionTimesAsync(long gitHubId, DateTimeOffset issued, DateTimeOffset expires)
+    {
+        using var scope = factory.Services.CreateScope();
+        await scope.ServiceProvider.GetRequiredService<AppDbContext>().Sessions
+            .Where(s => s.User.GitHubId == gitHubId)
+            .ExecuteUpdateAsync(set => set.SetProperty(s => s.IssuedAt, issued).SetProperty(s => s.ExpiresAt, expires), Ct);
+    }
+
+    private async Task<DateTimeOffset> GetExpiryAsync(long gitHubId)
+    {
+        using var scope = factory.Services.CreateScope();
+        return await scope.ServiceProvider.GetRequiredService<AppDbContext>().Sessions
+            .Where(s => s.User.GitHubId == gitHubId).Select(s => s.ExpiresAt).SingleAsync(Ct);
     }
 
     [Fact]

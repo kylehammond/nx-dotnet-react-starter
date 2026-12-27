@@ -27,6 +27,8 @@ public sealed class LoginEndpoint(IAuthenticationSchemeProvider schemes) : Endpo
             return;
         }
 
+        // Always start a new session, rather than reusing one this browser already had.
+        await HttpContext.SignOutAsync();
         await Send.ResultAsync(Results.Challenge(
             new AuthenticationProperties { RedirectUri = "/account", IsPersistent = true },
             [GitHubConnector.Scheme]));

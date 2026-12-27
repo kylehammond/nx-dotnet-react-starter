@@ -56,6 +56,7 @@ Explain Claude-Code-specific concepts briefly when they come up; don't explain g
 
 ## GitHub login
 - The API runs the whole sign-in (`apps/api/Features/Auth/GitHubLogin.cs`) and sets an HttpOnly session cookie. The web app never sees a token; it asks `/api/auth/me` who is signed in.
+- Sessions are rows in Postgres (`SessionStore.cs`): the cookie holds only a random key, stored as a hash. Deleting a row signs that browser out.
 - Local setup, once: create an OAuth app at https://github.com/settings/developers with homepage `http://localhost:5173` and callback `http://localhost:5173/api/auth/github/callback`. Then, in `apps/api`: `dotnet user-secrets set "Auth:GitHub:ClientId" "<id>"` and `dotnet user-secrets set "Auth:GitHub:ClientSecret" "<secret>"`. Never put the secret in the repo.
 - On a Mac the keys can live in Keychain instead (see `README.md`): start the API with `pnpm nx run api:serve-keychain`.
 - Tests use stand-ins for GitHub: `libs/dotnet/api.tests/FakeGitHub.cs` and `apps/web/e2e/fake-github.mjs`.
@@ -67,7 +68,7 @@ Explain Claude-Code-specific concepts briefly when they come up; don't explain g
 - TypeScript is 6.0.3 in `apps/web` (typescript-eslint doesn't support 7 yet) and 5.9 in `libs/web/api-client` (`openapi-typescript` doesn't support 6 yet).
 - `pnpm add` has ignored `save-exact` before: check that new versions have no `^`.
 - API integration tests need Docker running. Migrations apply on startup in Development; `dotnet ef` is a local tool.
-- Playwright browsers live in `~/code/.playwright-browsers` (set by the `e2e` target).
+- Playwright browsers live in `~/code/.playwright-browsers` (set by the `e2e` target). After a Playwright update, run `PLAYWRIGHT_BROWSERS_PATH=~/code/.playwright-browsers pnpm --filter web exec playwright install chromium`.
 
 ## Tracking work
 - Tasks, ideas and status live in this repo's GitHub issues and on the "Work board" project. Don't add plan or to-do files to the repo.
