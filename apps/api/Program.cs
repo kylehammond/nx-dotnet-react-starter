@@ -1,15 +1,13 @@
-using Api.Data;
 using Api.Features.Auth;
 using Api.OpenApi;
+using Connectors.Postgres;
 using FastEndpoints;
 using FastEndpoints.Swagger;
-using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddDbContext<AppDbContext>(o =>
-    o.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
 builder.Services
+    .AddPostgres(builder.Configuration.GetConnectionString("Default"))
     .AddGitHubLogin(builder.Configuration, builder.Environment.IsDevelopment())
     .AddAuthorization()
     .AddFastEndpoints()
@@ -28,10 +26,7 @@ builder.Services
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
-{
-    using var scope = app.Services.CreateScope();
-    await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
-}
+    await app.Services.MigratePostgresAsync();
 
 // The web server passes /api/... through unchanged, so the login callback URL comes out right.
 app.UsePathBase("/api");

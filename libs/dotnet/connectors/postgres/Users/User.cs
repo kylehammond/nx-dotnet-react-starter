@@ -1,4 +1,4 @@
-namespace Api.Features.Auth;
+namespace Connectors.Postgres.Users;
 
 public sealed class User
 {

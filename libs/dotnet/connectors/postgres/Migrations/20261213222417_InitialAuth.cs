@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace Api.Migrations
+namespace Connectors.Postgres.Migrations
 {
     /// <inheritdoc />
     public partial class InitialAuth : Migration

@@ -2,7 +2,7 @@
 
 #nullable disable
 
-namespace Api.Migrations
+namespace Connectors.Postgres.Migrations
 {
     /// <inheritdoc />
     public partial class GitHubLogin : Migration

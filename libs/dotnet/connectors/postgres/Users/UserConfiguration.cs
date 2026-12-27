@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace Api.Features.Auth;
+namespace Connectors.Postgres.Users;
 
 public sealed class UserConfiguration : IEntityTypeConfiguration<User>
 {

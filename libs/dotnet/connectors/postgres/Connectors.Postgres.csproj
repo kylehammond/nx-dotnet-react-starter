@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <!-- Features query with EF Core, so it flows through. The Postgres driver stays in here. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" PrivateAssets="compile;contentfiles;analyzers;build" />
+  </ItemGroup>
+
+</Project>

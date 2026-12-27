@@ -1,8 +1,8 @@
 using System.Security.Claims;
-using Api.Data;
-using AspNet.Security.OAuth.GitHub;
+using Connectors.GitHub;
+using Connectors.Postgres;
+using Connectors.Postgres.Users;
 using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.Authentication.OAuth;
 using Microsoft.EntityFrameworkCore;
 
 namespace Api.Features.Auth;
@@ -17,7 +17,7 @@ public static class GitHubLogin
         // Development runs on plain http://localhost.
         var secure = isDevelopment ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
 
-        var auth = services
+        services
             .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
             .AddCookie(o =>
             {
@@ -30,48 +30,26 @@ public static class GitHubLogin
                 // This is an API: answer with a status code rather than redirecting to a login page.
                 o.Events.OnRedirectToLogin = ctx => Status(ctx.Response, StatusCodes.Status401Unauthorized);
                 o.Events.OnRedirectToAccessDenied = ctx => Status(ctx.Response, StatusCodes.Status403Forbidden);
-            });
-
-        // Without credentials the rest of the API still runs; LoginEndpoint explains what's missing.
-        var github = config.GetSection("Auth:GitHub");
-        if (string.IsNullOrEmpty(github["ClientId"]) || string.IsNullOrEmpty(github["ClientSecret"]))
-            return services;
-
-        auth.AddGitHub(o =>
-        {
-            github.Bind(o);
-            o.CallbackPath = "/auth/github/callback";
-            o.CorrelationCookie.SameSite = SameSiteMode.Lax;
-            o.CorrelationCookie.SecurePolicy = secure;
-            o.Events.OnCreatingTicket = UseOurUserAsync;
-            o.Events.OnRemoteFailure = ctx =>
-            {
-                // Cancelled on GitHub, or the attempt expired.
-                ctx.Response.Redirect("/login?failed=true");
-                ctx.HandleResponse();
-                return Task.CompletedTask;
-            };
-        });
+            })
+            // Without credentials the rest of the API still runs; LoginEndpoint explains what's missing.
+            .AddGitHubSignIn(config.GetSection("Auth:GitHub"), secure, "/login?failed=true", GetClaimsAsync);
         return services;
     }
 
-    private static async Task UseOurUserAsync(OAuthCreatingTicketContext ctx)
+    /// <summary>Finds or creates our own user for the GitHub account.</summary>
+    private static async Task<IEnumerable<Claim>> GetClaimsAsync(HttpContext http, GitHubUser gitHub)
     {
-        var db = ctx.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
-        var ct = ctx.HttpContext.RequestAborted;
-        var gitHubId = ctx.User.GetProperty("id").GetInt64();
-        var login = ctx.User.GetProperty("login").GetString()!;
+        var db = http.RequestServices.GetRequiredService<AppDbContext>();
+        var ct = http.RequestAborted;
 
-        var user = await db.Users().SingleOrDefaultAsync(u => u.GitHubId == gitHubId, ct);
+        var user = await db.Users.SingleOrDefaultAsync(u => u.GitHubId == gitHub.Id, ct);
         if (user is null)
-            db.Users().Add(user = new User { GitHubId = gitHubId, Login = login });
+            db.Users.Add(user = new User { GitHubId = gitHub.Id, Login = gitHub.Login });
         else
-            user.Login = login;
+            user.Login = gitHub.Login;
         await db.SaveChangesAsync(ct);
 
-        ctx.Principal = new ClaimsPrincipal(new ClaimsIdentity(
-            [new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()), new Claim(LoginClaim, user.Login)],
-            ctx.Scheme.Name));
+        return [new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()), new Claim(LoginClaim, user.Login)];
     }
 
     private static Task Status(HttpResponse response, int status)

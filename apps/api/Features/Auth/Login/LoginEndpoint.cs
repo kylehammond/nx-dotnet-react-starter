@@ -1,4 +1,4 @@
-using AspNet.Security.OAuth.GitHub;
+using Connectors.GitHub;
 using FastEndpoints;
 using Microsoft.AspNetCore.Authentication;
 
@@ -16,7 +16,7 @@ public sealed class LoginEndpoint(IAuthenticationSchemeProvider schemes) : Endpo
 
     public override async Task HandleAsync(CancellationToken ct)
     {
-        if (await schemes.GetSchemeAsync(GitHubAuthenticationDefaults.AuthenticationScheme) is null)
+        if (await schemes.GetSchemeAsync(GitHubConnector.Scheme) is null)
         {
             await Send.StringAsync(
                 "GitHub login isn't set up on this machine. See \"GitHub login\" in CLAUDE.md.",
@@ -27,6 +27,6 @@ public sealed class LoginEndpoint(IAuthenticationSchemeProvider schemes) : Endpo
 
         await Send.ResultAsync(Results.Challenge(
             new AuthenticationProperties { RedirectUri = "/account", IsPersistent = true },
-            [GitHubAuthenticationDefaults.AuthenticationScheme]));
+            [GitHubConnector.Scheme]));
     }
 }

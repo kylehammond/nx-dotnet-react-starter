@@ -27,6 +27,12 @@ Explain Claude-Code-specific concepts briefly when they come up; don't explain g
 - SDK pinned in `global.json`. Solution file: `Starter.slnx`.
 - Endpoints are FastEndpoints classes, one per file, inside their feature folder.
 
+## Connectors
+- One project per outside system in `libs/dotnet/connectors/<name>` (`Connectors.Postgres`, `Connectors.GitHub`). Each owns its library, settings and setup; the API is the only place they meet. The build fails if a connector references an app or another connector.
+- A connector hides its library from the API with `PrivateAssets="compile;..."`. EF Core is the exception: features query `AppDbContext` directly, so don't add repositories.
+- Add a connector only for a real outside system. Shared code with no outside system goes in `building-blocks`.
+- New migration: `dotnet ef migrations add <Name> --project libs/dotnet/connectors/postgres --startup-project apps/api`.
+
 ## Parallel work
 - Work in this one folder. Only add a worktree when two tasks really need to run at once: `git worktree add ../starter-<task> -b <task>`, then `pnpm install` in it. Remove it once merged.
 - `pnpm-lock.yaml`, `Directory.Packages.props`, `nx.json` and `pnpm-workspace.yaml` are conflict hotspots: change them minimally.

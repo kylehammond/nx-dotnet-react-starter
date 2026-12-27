@@ -14,4 +14,8 @@
   <Folder Name="/libs/dotnet/building-blocks/">
     <Project Path="libs/dotnet/building-blocks/BuildingBlocks.csproj" />
   </Folder>
+  <Folder Name="/libs/dotnet/connectors/">
+    <Project Path="libs/dotnet/connectors/github/Connectors.GitHub.csproj" />
+    <Project Path="libs/dotnet/connectors/postgres/Connectors.Postgres.csproj" />
+  </Folder>
 </Solution>
