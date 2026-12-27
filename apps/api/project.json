@@ -1,9 +1,9 @@
 {
   "name": "api",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
-  "implicitDependencies": ["connectors-github", "connectors-postgres"],
+  "implicitDependencies": ["connectors-*"],
   "targets": {
-    "build": { "executor": "nx:run-commands", "options": { "command": "dotnet build --nologo", "cwd": "{projectRoot}/src" } },
+    "build": { "executor": "nx:run-commands", "cache": false, "options": { "command": "dotnet build --nologo", "cwd": "{projectRoot}/src" } },
     "test": { "executor": "nx:run-commands", "inputs": ["default", "^default", "{workspaceRoot}/libs/web/api-client/openapi.json"], "options": { "command": "dotnet test --nologo", "cwd": "{projectRoot}/tests" } },
     "serve": { "executor": "nx:run-commands", "options": { "command": "dotnet run", "cwd": "{projectRoot}/src" } },
     "serve-keychain": { "executor": "nx:run-commands", "options": { "command": "sh serve-keychain.sh", "cwd": "{projectRoot}" } }

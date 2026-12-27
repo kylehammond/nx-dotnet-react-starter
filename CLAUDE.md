@@ -32,7 +32,7 @@ Explain Claude-Code-specific concepts briefly when they come up; don't explain g
 - **Where things go:** `apps/` holds what we run. `libs/` holds what one app uses, in a folder named after that app: `libs/api` is only for the API, `libs/web` only for the web app. The web app can only import packages from `libs/web`, by name; lint and pnpm see to that.
 - **Every project** has `project.json` at its top and its code in `src`. Tests live inside what they test: .NET tests in `tests` next to `src`; in web code, `*.test.ts(x)` beside the file and browser tests in `apps/web/e2e`. `pnpm nx test <name>` runs them.
 - **A project's name is its path** within its app's folder: `libs/api/connectors/postgres` is `connectors-postgres` in Nx and `Connectors.Postgres` in .NET. npm packages are `@starter/<nx name>`.
-- **.NET test projects** end in `.Tests`, belong to the same Nx project as the code, and get their setup from `Directory.Build.props`. `project.json` lists the other projects it uses in `implicitDependencies`.
+- **.NET test projects** end in `.Tests`, belong to the same Nx project as the code, and get their setup from `Directory.Build.props`. The API depends on `connectors-*` in `project.json`, which covers new connectors; list any other .NET library it uses there too. Nx doesn't cache .NET builds (`"cache": false`), because `dotnet` already skips what hasn't changed.
 - **Anything else internal** is called `starter` (Docker Compose, user secrets, solution file).
 - **API features:** `Features/<Feature>/<Action>Endpoint.cs`, with the request and response in the same file. Code says login and logout; the screen says sign in and sign out.
 - **Settings:** `Connectors:<Name>:<Setting>`.
