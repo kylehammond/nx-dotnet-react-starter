@@ -25,6 +25,10 @@ public sealed class RegisterEndpoint(AppDbContext db) : Endpoint<RegisterRequest
     {
         Post("/auth/register");
         AllowAnonymous();
+        Description(b => b
+            .ClearDefaultProduces(StatusCodes.Status200OK)
+            .Produces<RegisterResponse>(StatusCodes.Status201Created)
+            .ProducesProblemFE(StatusCodes.Status409Conflict));
     }
 
     public override async Task HandleAsync(RegisterRequest req, CancellationToken ct)

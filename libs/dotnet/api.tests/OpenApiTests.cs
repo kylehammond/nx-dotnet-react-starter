@@ -1,4 +1,6 @@
 using System.Net;
+using System.Runtime.CompilerServices;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using Shouldly;
 
@@ -43,4 +45,31 @@ public sealed class OpenApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var register = paths.GetProperty("/auth/register").GetProperty("post");
         (!register.TryGetProperty("security", out var s) || s.GetArrayLength() == 0).ShouldBeTrue();
     }
+
+    /// <summary>
+    /// The typed web client is generated from this snapshot. After changing the API, refresh it with
+    /// <c>pnpm nx run api-client:update-spec</c>, then <c>pnpm nx run api-client:generate</c>.
+    /// </summary>
+    [Fact]
+    public async Task Document_matches_the_web_client_snapshot()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var path = SnapshotPath();
+        var current = JsonSerializer.Serialize(await GetDocumentAsync(), SnapshotJson) + "\n";
+
+        if (Environment.GetEnvironmentVariable("UPDATE_OPENAPI") == "1")
+            await File.WriteAllTextAsync(path, current, ct);
+
+        (await File.ReadAllTextAsync(path, ct)).ShouldBe(current, "Run: pnpm nx run api-client:update-spec");
+    }
+
+    private static readonly JsonSerializerOptions SnapshotJson = new()
+    {
+        WriteIndented = true,
+        NewLine = "\n",
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+    };
+
+    private static string SnapshotPath([CallerFilePath] string thisFile = "") =>
+        Path.GetFullPath(Path.Combine(Path.GetDirectoryName(thisFile)!, "../../web/api-client/openapi.json"));
 }
