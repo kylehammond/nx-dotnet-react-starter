@@ -5,8 +5,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../../../libs/api/connectors/github/Connectors.GitHub.csproj" />
-    <ProjectReference Include="../../../libs/api/connectors/postgres/Connectors.Postgres.csproj" />
+    <ProjectReference Include="../../../libs/api/connectors/github/src/Connectors.GitHub.csproj" />
+    <ProjectReference Include="../../../libs/api/connectors/postgres/src/Connectors.Postgres.csproj" />
   </ItemGroup>
 
   <ItemGroup>

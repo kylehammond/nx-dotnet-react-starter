@@ -30,7 +30,7 @@ Explain Claude-Code-specific concepts briefly when they come up; don't explain g
 ## Names
 - **Folders:** kebab-case, except inside a .NET project, where folders match namespaces (`Features/Auth`). The build checks that.
 - **Where things go:** `apps/` holds what we run. `libs/` holds what one app uses, in a folder named after that app: `libs/api` is only for the API, `libs/web` only for the web app. The web app can only import packages from `libs/web`, by name; lint and pnpm see to that.
-- **Tests** live inside what they test: `apps/api/src` and `apps/api/tests`; in web code, `*.test.ts(x)` beside the file and browser tests in `apps/web/e2e`. `pnpm nx test <name>` runs them.
+- **Every project** has `project.json` at its top and its code in `src`. Tests live inside what they test: .NET tests in `tests` next to `src`; in web code, `*.test.ts(x)` beside the file and browser tests in `apps/web/e2e`. `pnpm nx test <name>` runs them.
 - **A project's name is its path** within its app's folder: `libs/api/connectors/postgres` is `connectors-postgres` in Nx and `Connectors.Postgres` in .NET. npm packages are `@starter/<nx name>`.
 - **.NET test projects** end in `.Tests`, belong to the same Nx project as the code, and get their setup from `Directory.Build.props`. `project.json` lists the other projects it uses in `implicitDependencies`.
 - **Anything else internal** is called `starter` (Docker Compose, user secrets, solution file).
@@ -44,7 +44,8 @@ Explain Claude-Code-specific concepts briefly when they come up; don't explain g
 - One project per outside system in `libs/api/connectors/<name>` (`Connectors.Postgres`, `Connectors.GitHub`). Each owns its library, settings and setup; the API is the only place they meet. The build fails if a connector references any other project.
 - A connector hides its library from the API with `PrivateAssets="compile;..."`. EF Core is the exception: features query `AppDbContext` directly, so don't add repositories.
 - Add a connector only for a real outside system. Shared code that isn't about one gets its own project in `libs/api`, once two projects need it.
-- New migration: `dotnet ef migrations add <Name> --project libs/api/connectors/postgres --startup-project apps/api/src`.
+- The API tests cover connectors, against a real Postgres and a stand-in for GitHub. Give a connector its own `tests` once it has logic of its own, such as retries, paging or mapping data.
+- New migration: `dotnet ef migrations add <Name> --project libs/api/connectors/postgres/src --startup-project apps/api/src`.
 
 ## Parallel work
 - Work in this one folder. Only add a worktree when two tasks really need to run at once: `git worktree add ../starter-<task> -b <task>`, then `pnpm install` in it. Remove it once merged.

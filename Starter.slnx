@@ -4,7 +4,7 @@
     <Project Path="apps/api/tests/Api.Tests.csproj" />
   </Folder>
   <Folder Name="/libs/api/connectors/">
-    <Project Path="libs/api/connectors/github/Connectors.GitHub.csproj" />
-    <Project Path="libs/api/connectors/postgres/Connectors.Postgres.csproj" />
+    <Project Path="libs/api/connectors/github/src/Connectors.GitHub.csproj" />
+    <Project Path="libs/api/connectors/postgres/src/Connectors.Postgres.csproj" />
   </Folder>
 </Solution>
