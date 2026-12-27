@@ -27,11 +27,9 @@ Explain Claude-Code-specific concepts briefly when they come up; don't explain g
 - SDK pinned in `global.json`. Solution file: `Starter.slnx`.
 - Endpoints are FastEndpoints classes, one per file, inside their feature folder.
 
-## Worktrees / parallel work
-- One worktree + one Claude session per task, as a sibling dir: `git worktree add ../cct-<task> -b <task>`.
-- Each task owns a disjoint set of paths, listed in its issue. Don't touch files outside your task's area.
-- Shared files (`pnpm-lock.yaml`, `Directory.Packages.props`, `nx.json`, `pnpm-workspace.yaml`) are conflict hotspots: change minimally, and rebase on `main` before pushing.
-- Run `pnpm install` in a fresh worktree (fast thanks to the shared store).
+## Parallel work
+- Work in this one folder. Only add a worktree when two tasks really need to run at once: `git worktree add ../starter-<task> -b <task>`, then `pnpm install` in it. Remove it once merged.
+- `pnpm-lock.yaml`, `Directory.Packages.props`, `nx.json` and `pnpm-workspace.yaml` are conflict hotspots: change them minimally.
 
 ## Workflow
 - Small commits, branch per task. No PRs for now: once a task is verified, rebase on `main` and push it straight to `main`.
