@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NX_DAEMON: "false"
+  NX_NO_CLOUD: "true"
+  NX_TUI: "false"
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # Actions are pinned to a commit, so a moved tag can't change what runs here.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm nx run-many -t build lint --output-style=static
+      - run: pnpm nx run-many -t test --output-style=static
+
+      - name: Check the database model has a migration
+        run: |
+          dotnet tool restore
+          dotnet ef migrations has-pending-model-changes --project libs/dotnet/connectors/postgres --startup-project apps/api
+
+      - name: Install the test browser
+        run: PLAYWRIGHT_BROWSERS_PATH="$GITHUB_WORKSPACE/../.playwright-browsers" pnpm --filter web exec playwright install --with-deps chromium
+      - run: pnpm nx run web:e2e --output-style=static
+
+      - name: Keep the browser test results
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright
+          path: apps/web/test-results
+          retention-days: 7
+          if-no-files-found: ignore
