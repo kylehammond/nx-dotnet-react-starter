@@ -30,11 +30,11 @@ Explain Claude-Code-specific concepts briefly when they come up; don't explain g
 ## Worktrees / parallel work
 - One worktree + one Claude session per task, as a sibling dir: `git worktree add ../cct-<task> -b <task>`.
 - Each task owns a disjoint set of paths, listed in its issue. Don't touch files outside your task's area.
-- Shared files (`pnpm-lock.yaml`, `Directory.Packages.props`, `nx.json`, `pnpm-workspace.yaml`) are conflict hotspots: change minimally, and rebase on `main` before opening a PR.
+- Shared files (`pnpm-lock.yaml`, `Directory.Packages.props`, `nx.json`, `pnpm-workspace.yaml`) are conflict hotspots: change minimally, and rebase on `main` before pushing.
 - Run `pnpm install` in a fresh worktree (fast thanks to the shared store).
 
 ## Workflow
-- Small commits, branch per task, merge via PR. Don't commit to `main` directly once the first parallel tasks start.
+- Small commits, branch per task. No PRs for now: once a task is verified, rebase on `main` and push it straight to `main`.
 - Verify before saying done: `pnpm nx build api`, `dotnet test`, and for web `pnpm nx build web` / lint.
 
 ## API client
