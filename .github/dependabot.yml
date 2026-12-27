@@ -13,6 +13,9 @@ updates:
       # Tracked in issue #13: our tools don't support newer versions yet.
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
+      # Follows the Node version we run, which is 24.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: nuget
     directory: /
     schedule: { interval: monthly }
