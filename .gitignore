@@ -5,3 +5,5 @@ obj
 .nx
 .DS_Store
 *.user
+playwright-report
+test-results
