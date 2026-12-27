@@ -40,6 +40,14 @@ dotnet user-secrets set "Auth:GitHub:ClientId" "<id>"
 dotnet user-secrets set "Auth:GitHub:ClientSecret" "<secret>"
 ```
 
+On a Mac you can keep the keys in Keychain instead. Each command asks for the value:
+
+```sh
+security add-generic-password -U -s nx-starter-github -a ClientId -w
+security add-generic-password -U -s nx-starter-github -a ClientSecret -w
+pnpm nx run api:serve-keychain   # instead of: pnpm nx serve api
+```
+
 ## Test it
 
 ```sh
