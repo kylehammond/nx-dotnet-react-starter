@@ -62,7 +62,7 @@ Explain Claude-Code-specific concepts briefly when they come up; don't explain g
 - Generated from the committed `libs/web/api-client/openapi.json`. After an API change run `pnpm nx run api-client:update-spec` (needs Docker), then `pnpm nx run api-client:generate`. The API tests and the `api-client` build fail if either is stale.
 
 ## Running it
-- `docker compose up -d`, then `pnpm nx serve api` (port 5031) and `pnpm nx serve web` (port 5173, proxies `/api` to the API).
+- `pnpm dev`, or `/start` in Claude Code, starts the database, the API (port 5031) and the web app (port 5173, proxies `/api` to the API), and opens the browser. Ctrl+C stops what it started. The parts also run alone: `docker compose up -d`, `pnpm nx serve api`, `pnpm nx serve web`.
 - `pnpm nx run web:e2e` starts everything it needs on ports 5032 and 5174 with its own `app_e2e` database (needs Docker).
 
 ## Production
@@ -75,13 +75,13 @@ Explain Claude-Code-specific concepts briefly when they come up; don't explain g
 - Every API error is a standard problem with a `traceId` (`Hosting/ErrorResponses.cs`). Let unexpected exceptions through: they're logged and become a 500 without details.
 - In the web app, show failed calls with `ErrorAlert`. The router shows `PageError` when a page crashes; `ErrorBoundary` is the last resort. Browser errors are sent to `/api/browser-errors`, which logs them.
 - Log with `[LoggerMessage]`. Never log query strings, tokens, or personal details beyond our own user ID.
-- OpenTelemetry (`Hosting/Telemetry.cs`) is off unless `OTEL_EXPORTER_OTLP_ENDPOINT` is set. To look at it locally: `docker compose --profile telemetry up -d`, start the API with `OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317`, and open http://localhost:18888.
+- OpenTelemetry (`Hosting/Telemetry.cs`) is off unless `OTEL_EXPORTER_OTLP_ENDPOINT` is set. To look at it locally: `pnpm dev --telemetry`, then open http://localhost:18888.
 
 ## GitHub login
 - The API runs the whole sign-in (`apps/api/src/Features/Auth/GitHubLogin.cs`) and sets an HttpOnly session cookie. The web app never sees a token; it asks `/api/auth/me` who is signed in.
 - Sessions are rows in Postgres (`SessionStore.cs`): the cookie holds only a random key, stored as a hash. Deleting a row signs that browser out.
 - Local setup, once: create an OAuth app at https://github.com/settings/developers with homepage `http://localhost:5173` and callback `http://localhost:5173/api/auth/github/callback`. Then, in `apps/api/src`: `dotnet user-secrets set "Connectors:GitHub:ClientId" "<id>"` and `dotnet user-secrets set "Connectors:GitHub:ClientSecret" "<secret>"`. Never put the secret in the repo.
-- On a Mac the keys can live in Keychain instead (see `README.md`): start the API with `pnpm nx run api:serve-keychain`.
+- On a Mac the keys can live in Keychain instead (see `README.md`); `apps/api/serve.sh` looks there first.
 - Tests use stand-ins for outside services: `apps/api/tests/Fake*.cs` and `apps/web/e2e/stand-ins.mjs`.
 
 - `Connectors:GitHub:AllowedUserIds` limits who can sign in (`AllowedUsers.cs`). Empty means anyone with a GitHub account.

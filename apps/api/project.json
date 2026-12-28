@@ -6,7 +6,6 @@
     "build": { "executor": "nx:run-commands", "cache": false, "options": { "command": "dotnet build --nologo", "cwd": "{projectRoot}/src" } },
     "test": { "executor": "nx:run-commands", "inputs": ["default", "^default", "{workspaceRoot}/libs/web/api-client/openapi.json"], "options": { "command": "dotnet test --nologo", "cwd": "{projectRoot}/tests" } },
     "coverage": { "executor": "nx:run-commands", "options": { "command": "dotnet test --nologo -- --coverage --coverage-output-format cobertura --coverage-output $PWD/../../../dist/coverage/api.xml", "cwd": "{projectRoot}/tests" } },
-    "serve": { "executor": "nx:run-commands", "options": { "command": "dotnet run", "cwd": "{projectRoot}/src" } },
-    "serve-keychain": { "executor": "nx:run-commands", "options": { "command": "sh serve-keychain.sh", "cwd": "{projectRoot}" } }
+    "serve": { "executor": "nx:run-commands", "options": { "command": "sh serve.sh", "cwd": "{projectRoot}" } }
   }
 }

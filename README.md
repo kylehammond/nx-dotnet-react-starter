@@ -27,11 +27,10 @@ A few things worth a look:
 You need the .NET 10 SDK, Node 24 or later, pnpm and Docker.
 
 ```sh
-pnpm install
-docker compose up -d
-pnpm nx serve api   # http://localhost:5031
-pnpm nx serve web   # http://localhost:5173, in a second terminal
+pnpm dev
 ```
+
+That installs packages, starts the database, API and web app, and opens http://localhost:5173. Ctrl+C stops it all.
 
 To sign in, create a [GitHub OAuth app](https://github.com/settings/developers) with homepage `http://localhost:5173` and callback `http://localhost:5173/api/auth/github/callback`, then save its keys outside the repo:
 
@@ -41,19 +40,17 @@ dotnet user-secrets set "Connectors:GitHub:ClientId" "<id>"
 dotnet user-secrets set "Connectors:GitHub:ClientSecret" "<secret>"
 ```
 
-On a Mac you can keep the keys in Keychain instead. Each command asks for the value:
+On a Mac you can keep the keys in Keychain instead, and the API finds them there. Each command asks for the value:
 
 ```sh
 security add-generic-password -U -s nx-starter-github -a ClientId -w
 security add-generic-password -U -s nx-starter-github -a ClientSecret -w
-pnpm nx run api:serve-keychain   # instead of: pnpm nx serve api
 ```
 
 To see logs, traces and metrics while you work:
 
 ```sh
-docker compose --profile telemetry up -d
-OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4317 pnpm nx serve api   # then open http://localhost:18888
+pnpm dev --telemetry   # also opens http://localhost:18888
 ```
 
 ## Run it like production
