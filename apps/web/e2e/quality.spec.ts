@@ -31,6 +31,16 @@ test('pages for signed-in people are accessible', async ({ page }) => {
   await expect(page.getByRole('region', { name: 'Oslo, Norway' }).getByText('drizzle')).toBeVisible();
   await expectAccessible(page);
 
+  await page.getByRole('link', { name: 'Shopping list', exact: true }).click();
+  await page.getByLabel('Product name, SKU or link').fill('Cordless drill');
+  await page.getByLabel('Target price (optional)').fill('99.95');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('region', { name: 'Cordless drill' }).getByText('Target: $99.95')).toBeVisible();
+  await expectAccessible(page);
+  await page.getByRole('button', { name: 'Edit Cordless drill' }).click();
+  await expect(page.getByRole('button', { name: 'Cancel' })).toBeVisible();
+  await expectAccessible(page);
+
   await page.getByRole('link', { name: 'Account' }).click();
   await expect(page.getByRole('table', { name: 'Recent activity' })).toBeVisible();
   await expectAccessible(page);

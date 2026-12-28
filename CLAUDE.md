@@ -93,6 +93,7 @@ Explain Claude-Code-specific concepts briefly when they come up; don't explain g
 
 ## Web conventions
 - Call the API with the `$api` hooks from `apps/web/src/shared/api/client.ts`. Routes are defined in code in `apps/web/src/app/router.tsx`; features own their pages.
+- Don't give a page the same address as an API endpoint (`/items`). In production the API also answers without `/api`, so it would reply instead of the page. Only `web:e2e-container` shows this.
 
 ## Good to know
 - TypeScript is 6.0.3 in `apps/web` (typescript-eslint doesn't support 7 yet) and 5.9 in `libs/web/api-client` (`openapi-typescript` doesn't support 6 yet).

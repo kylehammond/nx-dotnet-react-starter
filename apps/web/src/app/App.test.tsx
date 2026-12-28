@@ -11,6 +11,7 @@ const signedIn = {
   ...health,
   'GET /auth/me': { body: { id: '1', login: 'octocat' } },
   'GET /weather/places': { body: [] },
+  'GET /items': { body: [] },
   'GET /account/activity': { body: [{ at: '2026-12-27T12:00:00Z', action: 'SignedIn' }] },
   'POST /auth/logout': { status: 204 },
   'POST /auth/logout-everywhere': { status: 204 },
@@ -133,6 +134,50 @@ it('shows why the forecast is missing, and keeps the rest of the page', async ()
   renderAt('/weather');
   expect(await screen.findByText('Gone.')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Remove Oslo' })).toBeInTheDocument();
+});
+
+it('adds an item with shop links, changes it and removes it, all by keyboard', async () => {
+  const drill = { id: 'a', text: 'DCD771C2', note: 'For the shelves', targetPrice: 99.95 };
+  const replies: Parameters<typeof stubApi>[0] = {
+    ...signedIn,
+    'POST /items': { body: drill },
+    'PUT /items/a': { status: 400, body: { errors: [{ reason: 'Not like that.' }] } },
+    'DELETE /items/a': { status: 204 },
+  };
+  stubApi(replies);
+  renderAt('/shopping-list');
+  expect(await screen.findByText(/Nothing here yet/)).toBeInTheDocument();
+
+  const text = () => screen.getByLabelText('Product name, SKU or link');
+  await userEvent.type(text(), 'DCD771C2');
+  await userEvent.type(screen.getByLabelText('Target price (optional)'), '99.95');
+  replies['GET /items'] = { body: [drill] };
+  await userEvent.keyboard('{Enter}');
+  const card = await screen.findByRole('region', { name: 'DCD771C2' });
+  expect(within(card).getByText('Target: $99.95')).toBeInTheDocument();
+  expect(within(card).getAllByRole('link')).toHaveLength(7);
+  expect(within(card).getByRole('link', { name: 'Amazon' })).toHaveAttribute('href', 'https://www.amazon.com/s?k=DCD771C2');
+  expect(text()).toHaveValue('');
+  expect(text()).toHaveFocus();
+
+  within(card).getByRole('button', { name: 'Edit DCD771C2' }).focus();
+  await userEvent.keyboard('{Enter}');
+  const form = within(screen.getByRole('region', { name: 'Edit DCD771C2' }));
+  expect(form.getByLabelText('Product name, SKU or link')).toHaveFocus();
+  await userEvent.keyboard('{Enter}');
+  expect(await form.findByText('Not like that.')).toBeInTheDocument();
+
+  const link = { id: 'a', text: 'https://www.example.com/drill?x=1' };
+  replies['PUT /items/a'] = { body: link };
+  replies['GET /items'] = { body: [link] };
+  await userEvent.click(form.getByRole('button', { name: 'Save' }));
+  const changed = await screen.findByRole('region', { name: 'example.com/drill' });
+  expect(within(changed).getByRole('button', { name: 'Edit example.com/drill' })).toHaveFocus();
+  expect(within(changed).getAllByRole('link').map((a) => a.getAttribute('href'))).toEqual([link.text]);
+
+  replies['GET /items'] = { body: [] };
+  await userEvent.click(within(changed).getByRole('button', { name: 'Remove example.com/drill' }));
+  expect(await screen.findByText(/Nothing here yet/)).toBeInTheDocument();
 });
 
 it.each(['Sign out', 'Sign out everywhere'])('signs out with "%s"', async (button) => {

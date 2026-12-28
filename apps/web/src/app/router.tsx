@@ -12,6 +12,7 @@ import {
 import { AccountPage } from '../features/account/AccountPage';
 import { isLoginProblem, LoginPage, type LoginProblem } from '../features/auth/LoginPage';
 import { HomePage } from '../features/home/HomePage';
+import { ItemsPage } from '../features/items/ItemsPage';
 import { WeatherPage } from '../features/weather/WeatherPage';
 import { loadSession, useSession } from '../shared/api/session';
 import { AppLayout } from './AppLayout';
@@ -62,9 +63,10 @@ const signedInRoute = createRoute({
 });
 
 const weatherRoute = createRoute({ getParentRoute: () => signedInRoute, path: '/weather', component: WeatherPage });
+const itemsRoute = createRoute({ getParentRoute: () => signedInRoute, path: '/shopping-list', component: ItemsPage });
 const accountRoute = createRoute({ getParentRoute: () => signedInRoute, path: '/account', component: AccountPage });
 
-const routeTree = rootRoute.addChildren([homeRoute, loginRoute, signedInRoute.addChildren([weatherRoute, accountRoute])]);
+const routeTree = rootRoute.addChildren([homeRoute, loginRoute, signedInRoute.addChildren([weatherRoute, itemsRoute, accountRoute])]);
 
 export const createAppRouter = (queryClient: QueryClient, history?: RouterHistory) =>
   createRouter({

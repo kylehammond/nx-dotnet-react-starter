@@ -40,6 +40,7 @@ export function AppLayout() {
         {session ? (
           <>
             <NavBarLink to="/weather" label="Weather" active={pathname === '/weather'} />
+            <NavBarLink to="/shopping-list" label="Shopping list" active={pathname === '/shopping-list'} />
             <NavBarLink to="/account" label="Account" active={pathname === '/account'} />
           </>
         ) : (

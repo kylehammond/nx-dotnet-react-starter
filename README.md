@@ -2,7 +2,7 @@
 
 A small full-stack starter: a .NET API and a React web app in one Nx monorepo, with types shared from the API to the browser.
 
-**This is an experiment.** It was built with [Claude Code](https://claude.com/claude-code) to see how quickly it could turn a planned architecture into a working, tested app. The app itself is deliberately tiny: sign in with GitHub, save places, and see their live weather forecast. It isn't production-ready or maintained as a template.
+**This is an experiment.** It was built with [Claude Code](https://claude.com/claude-code) to see how quickly it could turn a planned architecture into a working, tested app. The app itself is deliberately tiny: sign in with GitHub, save places and see their live weather forecast, and keep a shopping list with links that search the shops. It isn't production-ready or maintained as a template.
 
 ## What's inside
 
