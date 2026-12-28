@@ -8,7 +8,7 @@ export function ErrorAlert({ error, children }: { error: unknown; children?: Rea
     <Alert color="red" role="alert">
       <Text size="sm">{message}</Text>
       {reference && (
-        <Text size="xs" c="dimmed">
+        <Text size="xs">
           Reference: {reference}
         </Text>
       )}

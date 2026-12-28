@@ -14,7 +14,7 @@ Explain Claude-Code-specific concepts briefly when they come up; don't explain g
 - **Backend:** .NET 10 Web API with FastEndpoints (`apps/api`), Postgres 17 via `compose.yml`
 - **Data:** EF Core + Npgsql (Postgres in Docker)
 - **Frontend:** Vite + React + Mantine in `apps/web`; typed API client in `libs/web/api-client`
-- **Testing:** xUnit v3 (+ Shouldly, NSubstitute) for .NET; Vitest for web unit/component; Playwright for e2e
+- **Testing:** xUnit v3 (+ Shouldly) for .NET; Vitest for web unit/component; Playwright for e2e
 - **Architecture:** feature-sliced everywhere (backend `Features/<Name>/`, frontend `features/<name>/`); no layer-first folders.
 
 ## pnpm rules (already in `pnpm-workspace.yaml` / `.npmrc`)
@@ -54,6 +54,8 @@ Explain Claude-Code-specific concepts briefly when they come up; don't explain g
 ## Workflow
 - Small commits. No PRs for now: `/land` checks finished work, pushes it straight to `main`, waits for CI and updates its card.
 - While working, run just the checks that matter, e.g. `pnpm nx test web` or `pnpm nx test api`. `/land` runs them all.
+- `apps/api/tests/SafetyRulesTests.cs` guards rules that new code must follow: what works without signing in, and what goes when an account is deleted. `apps/web/e2e/quality.spec.ts` checks accessibility; add new pages to it.
+- To look for untested code: `pnpm nx run-many -t coverage` (results in `dist/coverage`). There's no target number; cover what would hurt if it broke.
 - To move a card: `sh .claude/skills/land/scripts/board.sh <issue> "In Progress"`.
 
 ## API client

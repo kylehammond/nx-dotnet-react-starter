@@ -1,11 +1,11 @@
-// Stands in for GitHub and Open-Meteo in the browser tests. GitHub's sign-in page offers three people, so tests that run
+// Stands in for GitHub and Open-Meteo in the browser tests. GitHub's sign-in page offers several people, so tests that run
 // at the same time can use one each.
 import { createServer } from 'node:http';
 import { text } from 'node:stream/consumers';
 
 const json = (res, body) => res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(body));
 
-const people = { octocat: 1, hubot: 2, mona: 3 };
+const people = { octocat: 1, hubot: 2, mona: 3, monalisa: 4 };
 
 createServer(async (req, res) => {
   const { pathname, searchParams } = new URL(req.url, 'http://localhost');
@@ -21,7 +21,7 @@ createServer(async (req, res) => {
       return res
         .writeHead(200, { 'Content-Type': 'text/html' })
         .end(
-          `<h1>Fake GitHub</h1><a href="${back({ code: 'octocat' })}">Authorize</a> <a href="${back({ code: 'hubot' })}">Authorize as hubot</a> <a href="${back({ code: 'mona' })}">Authorize as mona</a> <a href="${back({ error: 'access_denied' })}">Cancel</a>`,
+          `<h1>Fake GitHub</h1><a href="${back({ code: 'octocat' })}">Authorize</a> <a href="${back({ code: 'hubot' })}">Authorize as hubot</a> <a href="${back({ code: 'mona' })}">Authorize as mona</a> <a href="${back({ code: 'monalisa' })}">Authorize as monalisa</a> <a href="${back({ error: 'access_denied' })}">Cancel</a>`,
         );
     }
     case '/login/oauth/access_token':

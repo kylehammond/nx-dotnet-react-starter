@@ -15,5 +15,6 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./src/shared/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
+    coverage: { include: ['src/**'], reportsDirectory: '../../dist/coverage/web' },
   },
 });

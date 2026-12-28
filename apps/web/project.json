@@ -5,6 +5,7 @@
     "build": { "executor": "nx:run-commands", "outputs": ["{projectRoot}/dist"], "options": { "command": "tsc && vite build", "cwd": "{projectRoot}" } },
     "lint": { "executor": "nx:run-commands", "options": { "command": "eslint .", "cwd": "{projectRoot}" } },
     "test": { "executor": "nx:run-commands", "options": { "command": "vitest run", "cwd": "{projectRoot}" } },
+    "coverage": { "executor": "nx:run-commands", "options": { "command": "vitest run --coverage", "cwd": "{projectRoot}" } },
     "serve": { "executor": "nx:run-commands", "options": { "command": "vite", "cwd": "{projectRoot}" } },
     "e2e": { "executor": "nx:run-commands", "options": { "command": "PLAYWRIGHT_BROWSERS_PATH=$PWD/../../../.playwright-browsers playwright test", "cwd": "{projectRoot}" } },
     "e2e-container": { "executor": "nx:run-commands", "options": { "command": "sh e2e/container.sh", "cwd": "{projectRoot}" } }

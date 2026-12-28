@@ -50,7 +50,7 @@ test('deleting an account signs out and starts over', async ({ page }) => {
   const signIn = async () => {
     await page.goto('/account');
     await page.getByRole('link', { name: 'Sign in with GitHub' }).click();
-    await page.getByRole('link', { name: 'Authorize as mona' }).click();
+    await page.getByRole('link', { name: 'Authorize as mona', exact: true }).click();
     await expect(page.getByText('Signed in as mona')).toBeVisible();
   };
   await signIn();
