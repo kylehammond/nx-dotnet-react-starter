@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Connectors.GitHub;
 using Connectors.Postgres;
+using Connectors.Postgres.Audit;
 using Connectors.Postgres.Users;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -70,9 +71,14 @@ public static partial class GitHubLogin
 
         var user = await db.Users.SingleOrDefaultAsync(u => u.GitHubId == gitHub.Id, ct);
         if (user is null)
+        {
             db.Users.Add(user = new User { GitHubId = gitHub.Id, Login = gitHub.Login });
-        else
-            user.Login = gitHub.Login;
+            db.AuditEvents.Add(new AuditEvent { UserId = user.Id, Action = AuditAction.AccountCreated });
+            // Saved first, so the events are numbered in the order they happened.
+            await db.SaveChangesAsync(ct);
+        }
+        user.Login = gitHub.Login;
+        db.AuditEvents.Add(new AuditEvent { UserId = user.Id, Action = AuditAction.SignedIn });
         await db.SaveChangesAsync(ct);
 
         return ClaimsFor(user);

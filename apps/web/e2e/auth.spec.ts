@@ -14,7 +14,7 @@ test('sign in with GitHub, stay signed in after a refresh, and sign out', async 
   await expect(page.getByText('Signed in as octocat')).toBeVisible();
 
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
-  await expect(page).toHaveURL('/login?next=%2Faccount');
+  await expect(page).toHaveURL('/');
   await page.goto('/account');
   await expect(page).toHaveURL('/login?next=%2Faccount');
 });
@@ -40,8 +40,24 @@ test('signing out everywhere ends the session in other browsers too', async ({ b
   const [here, elsewhere] = [await signIn(), await signIn()];
 
   await here.getByRole('button', { name: 'Sign out everywhere' }).click();
-  await expect(here).toHaveURL(/\/login/);
+  await expect(here).toHaveURL('/');
 
   await elsewhere.reload();
   await expect(elsewhere).toHaveURL(/\/login/);
+});
+
+test('deleting an account signs out and starts over', async ({ page }) => {
+  const signIn = async () => {
+    await page.goto('/account');
+    await page.getByRole('link', { name: 'Sign in with GitHub' }).click();
+    await page.getByRole('link', { name: 'Authorize as mona' }).click();
+    await expect(page.getByText('Signed in as mona')).toBeVisible();
+  };
+  await signIn();
+  await page.getByRole('button', { name: 'Delete account' }).press('Enter');
+  await page.getByRole('button', { name: 'Delete it' }).press('Enter');
+  await expect(page).toHaveURL('/');
+
+  await signIn();
+  await expect(page.getByRole('table', { name: 'Recent activity' }).getByRole('row')).toHaveCount(3);
 });

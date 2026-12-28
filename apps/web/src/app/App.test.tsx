@@ -11,6 +11,7 @@ const signedIn = {
   ...health,
   'GET /auth/me': { body: { id: '1', login: 'octocat' } },
   'GET /weather/places': { body: [] },
+  'GET /account/activity': { body: [{ at: '2026-12-27T12:00:00Z', action: 'SignedIn' }] },
   'POST /auth/logout': { status: 204 },
   'POST /auth/logout-everywhere': { status: 204 },
 };
@@ -138,8 +139,32 @@ it.each(['Sign out', 'Sign out everywhere'])('signs out with "%s"', async (butto
   stubApi(signedIn);
   const history = renderAt('/account');
   await userEvent.click(await screen.findByRole('button', { name: button }));
-  expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
-  expect(history.location.pathname).toBe('/login');
+  await waitFor(() => expect(history.location.pathname).toBe('/'));
+  expect(await screen.findByRole('link', { name: 'Sign in with GitHub' })).toBeInTheDocument();
+});
+
+it('shows recent activity', async () => {
+  stubApi(signedIn);
+  renderAt('/account');
+  const table = await screen.findByRole('table', { name: 'Recent activity' });
+  expect(within(table).getByText('Signed in')).toBeInTheDocument();
+});
+
+it('deletes the account only after asking', async () => {
+  stubApi({ ...signedIn, 'DELETE /account': { status: 500 } });
+  const history = renderAt('/account');
+  await userEvent.click(await screen.findByRole('button', { name: 'Delete account' }));
+  await userEvent.click(await screen.findByRole('button', { name: 'Keep it' }));
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+
+  await userEvent.click(screen.getByRole('button', { name: 'Delete account' }));
+  await userEvent.click(await screen.findByRole('button', { name: 'Delete it' }));
+  expect(await screen.findByText(/Something went wrong/)).toBeInTheDocument();
+
+  stubApi({ ...signedOut, 'DELETE /account': { status: 204 } });
+  await userEvent.click(screen.getByRole('button', { name: 'Delete it' }));
+  await waitFor(() => expect(history.location.pathname).toBe('/'));
+  expect(await screen.findByRole('link', { name: 'Sign in with GitHub' })).toBeInTheDocument();
 });
 
 it('stays signed in and says so when signing out fails', async () => {

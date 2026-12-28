@@ -335,6 +335,48 @@
           }
         }
       }
+    },
+    "/account/activity": {
+      "get": {
+        "tags": [
+          "Account"
+        ],
+        "operationId": "ApiFeaturesAccountActivityEndpoint",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ActivityResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
+    },
+    "/account": {
+      "delete": {
+        "tags": [
+          "Account"
+        ],
+        "operationId": "ApiFeaturesAccountDeleteEndpoint",
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -653,6 +695,40 @@
             "type": "string"
           }
         }
+      },
+      "ActivityResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "at",
+          "action"
+        ],
+        "properties": {
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "action": {
+            "$ref": "#/components/schemas/AuditAction"
+          }
+        }
+      },
+      "AuditAction": {
+        "type": "string",
+        "x-enumNames": [
+          "AccountCreated",
+          "SignedIn",
+          "SignedOut",
+          "SignedOutEverywhere",
+          "AccountDeleted"
+        ],
+        "enum": [
+          "AccountCreated",
+          "SignedIn",
+          "SignedOut",
+          "SignedOutEverywhere",
+          "AccountDeleted"
+        ]
       }
     }
   }

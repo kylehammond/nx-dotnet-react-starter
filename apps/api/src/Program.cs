@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Api.Features.Auth;
 using Api.Hosting;
 using Api.OpenApi;
@@ -63,7 +64,11 @@ app.UseRouting();
 app.UseAuthentication()
     .UseRateLimiter()
     .UseAuthorization()
-    .UseFastEndpoints(c => c.Errors.UseErrorResponses());
+    .UseFastEndpoints(c =>
+    {
+        c.Errors.UseErrorResponses();
+        c.Serializer.Options.Converters.Add(new JsonStringEnumConverter());
+    });
 if (isDevelopment)
     app.UseOpenApi();
 

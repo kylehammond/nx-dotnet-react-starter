@@ -82,6 +82,12 @@ Explain Claude-Code-specific concepts briefly when they come up; don't explain g
 - On a Mac the keys can live in Keychain instead (see `README.md`): start the API with `pnpm nx run api:serve-keychain`.
 - Tests use stand-ins for outside services: `apps/api/tests/Fake*.cs` and `apps/web/e2e/stand-ins.mjs`.
 
+- After the sign-in, `next` takes people to the page they wanted. Only our own pages are allowed.
+
+## Accounts and audit
+- Record what happens to an account as an `AuditEvent`, saved together with the change itself. Only add events, and never put names or other personal details in them: they outlive the account.
+- Anything that belongs to a user has a foreign key to `users` with cascade delete, so deleting the account removes it, and every query filters on `SessionStore.UserId(User)`. Answer 404 for someone else's things, and test it.
+
 ## Web conventions
 - Call the API with the `$api` hooks from `apps/web/src/shared/api/client.ts`. Routes are defined in code in `apps/web/src/app/router.tsx`; features own their pages.
 
