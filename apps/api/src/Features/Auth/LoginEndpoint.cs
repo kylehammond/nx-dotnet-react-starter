@@ -30,7 +30,7 @@ public sealed class LoginEndpoint(IAuthenticationSchemeProvider schemes) : Endpo
 
         // Only ever go on to a page of our own, or the link could be used to send people somewhere else.
         var next = Query<string>("next", isRequired: false);
-        if (!RedirectHttpResult.IsLocalUrl(next)) next = "/account";
+        if (!RedirectHttpResult.IsLocalUrl(next)) next = "/weather";
 
         // Always start a new session, rather than reusing one this browser already had.
         await HttpContext.SignOutAsync();

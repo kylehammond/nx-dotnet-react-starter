@@ -38,7 +38,10 @@ export function AppLayout() {
       <AppShell.Navbar p="xs" onClick={menu.close}>
         <NavBarLink to="/" label="Home" active={pathname === '/'} />
         {session ? (
-          <NavBarLink to="/account" label="Account" active={pathname === '/account'} />
+          <>
+            <NavBarLink to="/weather" label="Weather" active={pathname === '/weather'} />
+            <NavBarLink to="/account" label="Account" active={pathname === '/account'} />
+          </>
         ) : (
           <NavBarLink to="/login" label="Sign in" active={pathname === '/login'} />
         )}

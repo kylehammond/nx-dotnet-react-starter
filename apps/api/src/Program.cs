@@ -1,6 +1,7 @@
 using Api.Features.Auth;
 using Api.Hosting;
 using Api.OpenApi;
+using Connectors.OpenMeteo;
 using Connectors.Postgres;
 using FastEndpoints;
 using FastEndpoints.Swagger;
@@ -15,6 +16,7 @@ builder.WebHost.ConfigureKestrel(o =>
 });
 builder.Services
     .AddPostgresConnector(builder.Configuration["Connectors:Postgres:ConnectionString"])
+    .AddOpenMeteoConnector(builder.Configuration.GetSection("Connectors:OpenMeteo"))
     .AddGitHubLogin(builder.Configuration, isDevelopment)
     .AddAuthorization()
     .AddErrorResponses()
@@ -58,8 +60,8 @@ if (!isDevelopment)
 app.UsePathBase("/api");
 app.UseWebAppFiles();
 app.UseRouting();
-app.UseRateLimiter();
 app.UseAuthentication()
+    .UseRateLimiter()
     .UseAuthorization()
     .UseFastEndpoints(c => c.Errors.UseErrorResponses());
 if (isDevelopment)

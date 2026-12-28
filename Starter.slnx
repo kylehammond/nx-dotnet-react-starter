@@ -5,6 +5,8 @@
   </Folder>
   <Folder Name="/libs/api/connectors/">
     <Project Path="libs/api/connectors/github/src/Connectors.GitHub.csproj" />
+    <Project Path="libs/api/connectors/open-meteo/src/Connectors.OpenMeteo.csproj" />
+    <Project Path="libs/api/connectors/open-meteo/tests/Connectors.OpenMeteo.Tests.csproj" />
     <Project Path="libs/api/connectors/postgres/src/Connectors.Postgres.csproj" />
   </Folder>
 </Solution>

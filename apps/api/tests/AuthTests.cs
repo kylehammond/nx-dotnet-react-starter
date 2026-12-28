@@ -51,7 +51,7 @@ public sealed class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
     {
         var res = await LoginAsync(_client, 100, "octocat");
 
-        res.Headers.Location!.OriginalString.ShouldBe("/account");
+        res.Headers.Location!.OriginalString.ShouldBe("/weather");
         var cookie = res.Headers.GetValues("Set-Cookie").Single(c => c.StartsWith("session="));
         cookie.ShouldContain("httponly", Case.Insensitive);
         cookie.ShouldContain("samesite=lax", Case.Insensitive);
@@ -84,9 +84,9 @@ public sealed class AuthTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
     [Theory]
     [InlineData("/some/page?tab=1", "/some/page?tab=1")]
-    [InlineData("https://evil.example.com", "/account")]
-    [InlineData("//evil.example.com", "/account")]
-    [InlineData("/\\evil.example.com", "/account")]
+    [InlineData("https://evil.example.com", "/weather")]
+    [InlineData("//evil.example.com", "/weather")]
+    [InlineData("/\\evil.example.com", "/weather")]
     public async Task Signing_in_continues_to_the_page_you_wanted_but_never_another_site(string next, string expected)
     {
         var start = await _client.GetAsync($"/api/auth/login?next={Uri.EscapeDataString(next)}", Ct);

@@ -1,5 +1,5 @@
 import { createMemoryHistory } from '@tanstack/react-router';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { stubApi } from '../shared/test/api';
 import { App } from './App';
@@ -10,6 +10,7 @@ const signedOut = { ...health, 'GET /auth/me': { status: 401 } };
 const signedIn = {
   ...health,
   'GET /auth/me': { body: { id: '1', login: 'octocat' } },
+  'GET /weather/places': { body: [] },
   'POST /auth/logout': { status: 204 },
   'POST /auth/logout-everywhere': { status: 204 },
 };
@@ -40,7 +41,10 @@ it('shows when the API is down, even if the error has no body', async () => {
 it('sends signed-out visitors from the account page to sign in', async () => {
   stubApi(signedOut);
   const history = renderAt('/account');
-  expect(await screen.findByRole('link', { name: 'Sign in with GitHub' })).toHaveAttribute('href', '/api/auth/login');
+  expect(await screen.findByRole('link', { name: 'Sign in with GitHub' })).toHaveAttribute(
+    'href',
+    '/api/auth/login?next=%2Faccount',
+  );
   expect(history.location.pathname).toBe('/login');
 });
 
@@ -50,10 +54,10 @@ it('explains a sign-in that was cancelled', async () => {
   expect(await screen.findByRole('alert')).toHaveTextContent('You cancelled');
 });
 
-it('sends signed-in visitors from sign in to their account', async () => {
+it('sends signed-in visitors from sign in to the weather', async () => {
   stubApi(signedIn);
   renderAt('/login');
-  expect(await screen.findByText('Signed in as octocat')).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { name: 'Weather' })).toBeInTheDocument();
 });
 
 it('comes back to the page someone wanted', async () => {
@@ -89,6 +93,45 @@ it('notices a session that ended elsewhere when opening a page', async () => {
   stubApi(signedOut);
   await userEvent.click(account);
   await waitFor(() => expect(history.location.pathname).toBe('/login'));
+});
+
+it('searches for a place, saves it, shows its forecast and removes it', async () => {
+  const place = { name: 'Oslo', region: 'Oslo', country: 'Norway' };
+  const replies: Parameters<typeof stubApi>[0] = {
+    ...signedIn,
+    'GET /weather/search': { body: [{ ...place, latitude: 59.91, longitude: 10.75 }] },
+    'POST /weather/places': { body: { id: 'a', ...place } },
+    'DELETE /weather/places/a': { status: 204 },
+    'GET /weather/places/a/forecast': {
+      body: { temperature: 4, conditions: 'Drizzle', days: [{ date: '2026-12-27', conditions: 'Rain', low: 3, high: 8 }] },
+    },
+  };
+  stubApi(replies);
+  renderAt('/weather');
+  expect(await screen.findByText(/haven't saved any places/)).toBeInTheDocument();
+
+  await userEvent.type(screen.getByLabelText('Find a place'), 'oslo{Enter}');
+  const save = await screen.findByRole('button', { name: 'Save Oslo, Norway' });
+  replies['GET /weather/places'] = { body: [{ id: 'a', ...place }] };
+  await userEvent.click(save);
+  const card = await screen.findByRole('region', { name: 'Oslo, Norway' });
+  expect(await within(card).findByText(/^Now .*drizzle$/)).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Save Oslo, Norway' })).not.toBeInTheDocument();
+
+  replies['GET /weather/places'] = { body: [] };
+  await userEvent.click(within(card).getByRole('button', { name: 'Remove Oslo, Norway' }));
+  expect(await screen.findByText(/haven't saved any places/)).toBeInTheDocument();
+});
+
+it('shows why the forecast is missing, and keeps the rest of the page', async () => {
+  stubApi({
+    ...signedIn,
+    'GET /weather/places': { body: [{ id: 'a', name: 'Oslo' }] },
+    'GET /weather/places/a/forecast': { status: 404, body: { errors: [{ reason: 'Gone.' }] } },
+  });
+  renderAt('/weather');
+  expect(await screen.findByText('Gone.')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Remove Oslo' })).toBeInTheDocument();
 });
 
 it.each(['Sign out', 'Sign out everywhere'])('signs out with "%s"', async (button) => {

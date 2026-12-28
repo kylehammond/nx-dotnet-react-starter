@@ -10,11 +10,11 @@ export function HomePage() {
       <PageTitle>Welcome</PageTitle>
       {session ? (
         <Text>
-          Welcome back, {session.login}. <AnchorLink to="/account">Go to your account</AnchorLink>
+          Welcome back, {session.login}. <AnchorLink to="/weather">See your weather</AnchorLink>
         </Text>
       ) : (
         <Text>
-          A small full-stack scaffold. <AnchorLink to="/login">Sign in with GitHub</AnchorLink> to see your account.
+          Save places and see their forecast. <AnchorLink to="/login">Sign in with GitHub</AnchorLink> to start.
         </Text>
       )}
     </Stack>

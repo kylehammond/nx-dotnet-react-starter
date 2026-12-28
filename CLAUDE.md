@@ -41,10 +41,10 @@ Explain Claude-Code-specific concepts briefly when they come up; don't explain g
 - Shared settings live in one place at the root: `Directory.Build.props`, `tsconfig.base.json`, `eslint.config.js`, `.editorconfig`. Project files hold only what's different.
 
 ## Connectors
-- One project per outside system in `libs/api/connectors/<name>` (`Connectors.Postgres`, `Connectors.GitHub`). Each owns its library, settings and setup; the API is the only place they meet. The build fails if a connector references any other project.
+- One project per outside system in `libs/api/connectors/<name>` (`Connectors.Postgres`, `Connectors.GitHub`, `Connectors.OpenMeteo`). Each owns its library, settings and setup; the API is the only place they meet. The build fails if a connector references any other project.
 - A connector hides its library from the API with `PrivateAssets="compile;..."`. EF Core is the exception: features query `AppDbContext` directly, so don't add repositories.
 - Add a connector only for a real outside system. Shared code that isn't about one gets its own project in `libs/api`, once two projects need it.
-- The API tests cover connectors, against a real Postgres and a stand-in for GitHub. Give a connector its own `tests` once it has logic of its own, such as retries, paging or mapping data.
+- The API tests cover connectors, against a real Postgres and stand-ins for the rest. Give a connector its own `tests` once it has logic of its own, such as retries, paging or mapping data.
 - New migration: `dotnet ef migrations add <Name> --project libs/api/connectors/postgres/src --startup-project apps/api/src`.
 
 ## Parallel work
@@ -80,7 +80,7 @@ Explain Claude-Code-specific concepts briefly when they come up; don't explain g
 - Sessions are rows in Postgres (`SessionStore.cs`): the cookie holds only a random key, stored as a hash. Deleting a row signs that browser out.
 - Local setup, once: create an OAuth app at https://github.com/settings/developers with homepage `http://localhost:5173` and callback `http://localhost:5173/api/auth/github/callback`. Then, in `apps/api/src`: `dotnet user-secrets set "Connectors:GitHub:ClientId" "<id>"` and `dotnet user-secrets set "Connectors:GitHub:ClientSecret" "<secret>"`. Never put the secret in the repo.
 - On a Mac the keys can live in Keychain instead (see `README.md`): start the API with `pnpm nx run api:serve-keychain`.
-- Tests use stand-ins for GitHub: `apps/api/tests/FakeGitHub.cs` and `apps/web/e2e/fake-github.mjs`.
+- Tests use stand-ins for outside services: `apps/api/tests/Fake*.cs` and `apps/web/e2e/stand-ins.mjs`.
 
 ## Web conventions
 - Call the API with the `$api` hooks from `apps/web/src/shared/api/client.ts`. Routes are defined in code in `apps/web/src/app/router.tsx`; features own their pages.

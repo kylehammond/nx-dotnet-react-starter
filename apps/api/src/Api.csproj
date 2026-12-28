@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../../../libs/api/connectors/github/src/Connectors.GitHub.csproj" />
+    <ProjectReference Include="../../../libs/api/connectors/open-meteo/src/Connectors.OpenMeteo.csproj" />
     <ProjectReference Include="../../../libs/api/connectors/postgres/src/Connectors.Postgres.csproj" />
   </ItemGroup>
 

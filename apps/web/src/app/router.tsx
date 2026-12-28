@@ -12,6 +12,7 @@ import {
 import { AccountPage } from '../features/account/AccountPage';
 import { isLoginProblem, LoginPage, type LoginProblem } from '../features/auth/LoginPage';
 import { HomePage } from '../features/home/HomePage';
+import { WeatherPage } from '../features/weather/WeatherPage';
 import { loadSession, useSession } from '../shared/api/session';
 import { AppLayout } from './AppLayout';
 import { NotFoundPage } from './NotFoundPage';
@@ -34,16 +35,16 @@ const loginRoute = createRoute({
     ...(typeof search.next === 'string' && { next: search.next }),
   }),
   beforeLoad: async ({ context }) => {
-    if (await loadSession(context.queryClient)) throw redirect({ to: '/account' });
+    if (await loadSession(context.queryClient)) throw redirect({ to: '/weather' });
   },
   component: function Login() {
     return <LoginPage {...loginRoute.useSearch()} />;
   },
 });
 
-/** Signing in leads to the account page unless told otherwise. */
+/** Signing in leads to the weather page unless told otherwise. */
 const loginFor = (path: string) =>
-  ({ to: '/login', search: path === '/account' ? {} : { next: path } }) as const;
+  ({ to: '/login', search: path === '/weather' ? {} : { next: path } }) as const;
 
 /** Parent of every page that needs someone signed in. */
 const signedInRoute = createRoute({
@@ -60,9 +61,10 @@ const signedInRoute = createRoute({
   },
 });
 
+const weatherRoute = createRoute({ getParentRoute: () => signedInRoute, path: '/weather', component: WeatherPage });
 const accountRoute = createRoute({ getParentRoute: () => signedInRoute, path: '/account', component: AccountPage });
 
-const routeTree = rootRoute.addChildren([homeRoute, loginRoute, signedInRoute.addChildren([accountRoute])]);
+const routeTree = rootRoute.addChildren([homeRoute, loginRoute, signedInRoute.addChildren([weatherRoute, accountRoute])]);
 
 export const createAppRouter = (queryClient: QueryClient, history?: RouterHistory) =>
   createRouter({

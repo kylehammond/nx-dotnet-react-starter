@@ -2,7 +2,7 @@
 
 A small full-stack starter: a .NET API and a React web app in one Nx monorepo, with types shared from the API to the browser.
 
-**This is an experiment.** It was built with [Claude Code](https://claude.com/claude-code) to see how quickly it could turn a planned architecture into a working, tested app. The app itself is deliberately tiny: sign in with GitHub, see your account, sign out. It isn't production-ready or maintained as a template.
+**This is an experiment.** It was built with [Claude Code](https://claude.com/claude-code) to see how quickly it could turn a planned architecture into a working, tested app. The app itself is deliberately tiny: sign in with GitHub, save places, and see their live weather forecast. It isn't production-ready or maintained as a template.
 
 ## What's inside
 
@@ -18,7 +18,7 @@ A few things worth a look:
 
 - **Typed from end to end.** The web client is generated from the API's OpenAPI document. If the two drift apart, the API tests or the client build fail.
 - **No tokens in the browser.** The API runs the whole sign-in, so page scripts never see one. Sessions live in Postgres, so signing out really ends them. See [`GitHubLogin.cs`](apps/api/src/Features/Auth/GitHubLogin.cs).
-- **One connector per outside system.** Postgres and GitHub each have their own project in [`libs/api/connectors`](libs/api/connectors), and the build fails if they reach into each other or the API.
+- **One connector per outside system.** Postgres, GitHub and [Open-Meteo](https://open-meteo.com/) each have their own project in [`libs/api/connectors`](libs/api/connectors), and the build fails if they reach into each other or the API.
 - **Organized by feature,** not by layer, in both the API and the web app.
 - **Cautious dependencies.** New npm versions must be at least three days old, and install scripts are blocked unless allowed.
 
@@ -83,4 +83,4 @@ pnpm --filter @starter/web exec playwright test
 sh apps/web/e2e/container.sh   # the same browser tests against the production container
 ```
 
-The API and browser tests need Docker. They use a stand-in for GitHub, so no keys are needed.
+The API and browser tests need Docker. They use stand-ins for GitHub and the weather service, so no keys are needed.
