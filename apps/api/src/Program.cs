@@ -16,7 +16,7 @@ builder.WebHost.ConfigureKestrel(o =>
     o.Limits.MaxRequestBodySize = 1024 * 1024;
 });
 builder.Services
-    .AddPostgresConnector(builder.Configuration["Connectors:Postgres:ConnectionString"])
+    .AddPostgresConnector(builder.Configuration.GetSection("Connectors:Postgres"))
     .AddOpenMeteoConnector(builder.Configuration.GetSection("Connectors:OpenMeteo"))
     .AddGitHubLogin(builder.Configuration, isDevelopment)
     .AddAuthorization()

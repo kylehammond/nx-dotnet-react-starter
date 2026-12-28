@@ -71,7 +71,8 @@ Before putting it on the internet, you still need:
 
 - **HTTPS** from a proxy or host in front. Set `BEHIND_PROXY=true` so the app sees the real address, and `ALLOWED_HOSTS` to your domain.
 - **A secret store** for the keys in `.env`.
-- **Database backups**, and care over who can read the database: it holds the keys that protect sessions.
+- **A list of who can sign in,** in `ALLOWED_GITHUB_USER_IDS`. Without one, anyone with a GitHub account can.
+- **Database backups.** Set `KEY_CERTIFICATE_FILE` too, so the keys that protect sessions are encrypted in the database and its backups.
 - **Health checks** pointed at `/health` (running) and `/health/ready` (running, with its database). They must send your domain as the host name, or be added to `ALLOWED_HOSTS`.
 
 ## Test it

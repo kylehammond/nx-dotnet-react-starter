@@ -28,6 +28,7 @@ public static partial class GitHubLogin
         var secure = isDevelopment ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
 
         services
+            .AddSingleton(new AllowedUsers(config[$"{Settings}:AllowedUserIds"]))
             .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
             .AddCookie(o =>
             {
@@ -53,6 +54,7 @@ public static partial class GitHubLogin
     private static string FailureUrl(HttpContext http, Exception? failure)
     {
         if (failure is null) return ProblemUrl("cancelled");
+        if (failure.GetBaseException() is NotAllowedException) return ProblemUrl("not-allowed");
 
         // GitHub turning us down, or an attempt that expired, is a warning. Anything else is our own fault.
         var level = failure.GetBaseException() is AuthenticationFailureException ? LogLevel.Warning : LogLevel.Error;
@@ -66,6 +68,8 @@ public static partial class GitHubLogin
     /// <summary>Finds or creates our own user for the GitHub account.</summary>
     private static async Task<IEnumerable<Claim>> GetClaimsAsync(HttpContext http, GitHubUser gitHub)
     {
+        if (!http.RequestServices.GetRequiredService<AllowedUsers>().Includes(gitHub.Id)) throw new NotAllowedException();
+
         var db = http.RequestServices.GetRequiredService<AppDbContext>();
         var ct = http.RequestAborted;
 

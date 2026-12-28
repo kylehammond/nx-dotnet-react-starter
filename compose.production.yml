@@ -9,11 +9,14 @@ x-app: &app
     Connectors__Postgres__ConnectionString: Host=postgres;Database=app;Username=app;Password=${POSTGRES_PASSWORD:?Set it in .env};GSS Encryption Mode=Disable
     Connectors__GitHub__ClientId: ${GITHUB_CLIENT_ID:?Set it in .env}
     Connectors__GitHub__ClientSecret: ${GITHUB_CLIENT_SECRET:?Set it in .env}
+    Connectors__GitHub__AllowedUserIds: ${ALLOWED_GITHUB_USER_IDS:-}
+    Connectors__Postgres__KeyCertificateFile: ${KEY_CERTIFICATE_FILE:+/run/key-certificate.pem}
     AllowedHosts: ${ALLOWED_HOSTS:-localhost}
     # Where to send logs, traces and metrics. Empty means nowhere.
     OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
     # Set to true only behind a proxy you control: it makes the app trust the proxy's X-Forwarded headers.
     ASPNETCORE_FORWARDEDHEADERS_ENABLED: ${BEHIND_PROXY:-false}
+  volumes: ["${KEY_CERTIFICATE_FILE:-/dev/null}:/run/key-certificate.pem:ro"]
   read_only: true
   tmpfs: [/tmp]
   cap_drop: [ALL]

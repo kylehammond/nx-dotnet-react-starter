@@ -35,7 +35,7 @@ public sealed class SessionStore : ITicketStore
     {
         var hash = Hash(key);
         var session = await Db(http).Sessions.AsNoTracking().Include(s => s.User).SingleOrDefaultAsync(s => s.KeyHash == hash, ct);
-        if (session is null) return null;
+        if (session is null || !http.RequestServices.GetRequiredService<AllowedUsers>().Includes(session.User.GitHubId)) return null;
 
         const string scheme = CookieAuthenticationDefaults.AuthenticationScheme;
         var principal = new ClaimsPrincipal(new ClaimsIdentity(GitHubLogin.ClaimsFor(session.User), scheme));

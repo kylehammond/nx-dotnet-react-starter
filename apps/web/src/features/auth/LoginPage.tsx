@@ -4,6 +4,7 @@ import { PageTitle } from '../../shared/ui/PageTitle';
 const problems = {
   cancelled: 'You cancelled signing in with GitHub.',
   failed: "Something went wrong and you weren't signed in. Try again.",
+  'not-allowed': "Your GitHub account isn't on the list of people who can use this app.",
   busy: 'Too many tries. Wait a minute, then try again.',
 };
 export type LoginProblem = keyof typeof problems;

@@ -82,6 +82,7 @@ Explain Claude-Code-specific concepts briefly when they come up; don't explain g
 - On a Mac the keys can live in Keychain instead (see `README.md`): start the API with `pnpm nx run api:serve-keychain`.
 - Tests use stand-ins for outside services: `apps/api/tests/Fake*.cs` and `apps/web/e2e/stand-ins.mjs`.
 
+- `Connectors:GitHub:AllowedUserIds` limits who can sign in (`AllowedUsers.cs`). Empty means anyone with a GitHub account.
 - After the sign-in, `next` takes people to the page they wanted. Only our own pages are allowed.
 
 ## Accounts and audit
