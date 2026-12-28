@@ -12,7 +12,7 @@ Explain Claude-Code-specific concepts briefly when they come up; don't explain g
 ## Stack
 - **Monorepo:** Nx + pnpm, with .NET and TypeScript projects side by side in `apps/` and `libs/`
 - **Backend:** .NET 10 Web API with FastEndpoints (`apps/api`), Postgres 17 via `compose.yml`
-- **Data:** EF Core + Npgsql (Postgres in Docker)
+- **Data:** Postgres in Docker; Flyway (open-source edition) runs SQL files that own the tables, EF Core + Npgsql queries them
 - **Frontend:** Vite + React + Mantine in `apps/web`; typed API client in `libs/web/api-client`
 - **Testing:** xUnit v3 (+ Shouldly) for .NET; Vitest for web unit/component; Playwright for e2e
 - **Architecture:** feature-sliced everywhere (backend `Features/<Name>/`, frontend `features/<name>/`); no layer-first folders.
@@ -45,7 +45,7 @@ Explain Claude-Code-specific concepts briefly when they come up; don't explain g
 - A connector hides its library from the API with `PrivateAssets="compile;..."`. EF Core is the exception: features query `AppDbContext` directly, so don't add repositories.
 - Add a connector only for a real outside system. Shared code that isn't about one gets its own project in `libs/api`, once two projects need it.
 - The API tests cover connectors, against a real Postgres and stand-ins for the rest. Give a connector its own `tests` once it has logic of its own, such as retries, paging or mapping data.
-- New migration: `dotnet ef migrations add <Name> --project libs/api/connectors/postgres/src --startup-project apps/api/src`.
+- **Database changes are SQL first:** add `V<next>__<what_it_does>.sql` to `libs/api/connectors/postgres/migrations` and update the EF Core classes to match, then `pnpm db migrate`. `apps/api/tests/SchemaTests.cs` fails if the two differ, down to constraint and index names. Never edit a file that is on `main`; add a new one. Views and functions go in `R__<name>.sql`, which runs again whenever it changes. Don't use `dotnet ef`.
 
 ## Parallel work
 - Work in this one folder. Only add a worktree when two tasks really need to run at once: `git worktree add ../starter-<task> -b <task>`, then `pnpm install` in it. Remove it once merged.
@@ -62,12 +62,12 @@ Explain Claude-Code-specific concepts briefly when they come up; don't explain g
 - Generated from the committed `libs/web/api-client/openapi.json`. After an API change run `pnpm nx run api-client:update-spec` (needs Docker), then `pnpm nx run api-client:generate`. The API tests and the `api-client` build fail if either is stale.
 
 ## Running it
-- `pnpm dev`, or `/start` in Claude Code, starts the database, the API (port 5031) and the web app (port 5173, proxies `/api` to the API), and opens the browser. Ctrl+C stops what it started. The parts also run alone: `docker compose up -d`, `pnpm nx serve api`, `pnpm nx serve web`.
+- `pnpm dev`, or `/start` in Claude Code, starts the database, runs the migrations, and starts the API (port 5031) and the web app (port 5173, proxies `/api` to the API), and opens the browser. Ctrl+C stops what it started. The parts also run alone: `docker compose up -d`, `pnpm db migrate`, `pnpm nx serve api`, `pnpm nx serve web`.
 - `pnpm nx run web:e2e` starts everything it needs on ports 5032 and 5174 with its own `app_e2e` database (needs Docker).
 
 ## Production
 - `Dockerfile` builds one image: the API, serving the web app from `wwwroot`. `compose.production.yml` runs it locally with settings from `.env` (see `.env.example`). `pnpm nx run web:e2e-container` runs the browser tests against it.
-- Migrations run on startup only in Development. In production, `Api migrate` runs once before the new version starts, so keep migrations compatible with the version still running.
+- The API never changes tables. In production, the `migrations` image (Flyway with our SQL files, from the same `Dockerfile`) runs once before the new version starts, so keep migrations compatible with the version still running.
 - The Content Security Policy in `apps/api/src/Hosting/SecurityHeaders.cs` allows only our own scripts and images. Loosen it only for something specific. Vite doesn't send it, so check new front-end libraries with `web:e2e-container`.
 - `.dockerignore` lets files in by name: add new projects the image needs there and in the `Dockerfile`.
 
@@ -97,7 +97,7 @@ Explain Claude-Code-specific concepts briefly when they come up; don't explain g
 ## Good to know
 - TypeScript is 6.0.3 in `apps/web` (typescript-eslint doesn't support 7 yet) and 5.9 in `libs/web/api-client` (`openapi-typescript` doesn't support 6 yet).
 - `pnpm add` has ignored `save-exact` before: check that new versions have no `^`.
-- API integration tests need Docker running. Migrations apply on startup in Development; `dotnet ef` is a local tool.
+- API integration tests need Docker running.
 - Playwright browsers live in `~/code/.playwright-browsers` (set by the `e2e` target). After a Playwright update, run `PLAYWRIGHT_BROWSERS_PATH=~/code/.playwright-browsers pnpm --filter @starter/web exec playwright install chromium`.
 
 ## Tracking work

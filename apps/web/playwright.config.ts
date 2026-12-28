@@ -11,7 +11,7 @@ const containerUrl = process.env.E2E_BASE_URL;
 const standIns = { command: 'node e2e/stand-ins.mjs', url: `${STAND_INS_URL}/health`, env: { PORT: '5033' } };
 const devServers: Extract<PlaywrightTestConfig['webServer'], unknown[]> = [
   {
-    command: 'docker compose up -d --wait postgres && dotnet run --project apps/api/src --no-launch-profile',
+    command: 'DATABASE=app_e2e sh scripts/db.sh migrate && dotnet run --project apps/api/src --no-launch-profile',
     cwd: '../..',
     url: `${API_URL}/health`,
     timeout: 180_000,

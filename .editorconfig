@@ -16,7 +16,3 @@ dotnet_diagnostic.IDE0130.severity = warning
 csharp_style_namespace_declarations = file_scoped
 dotnet_diagnostic.IDE0161.severity = warning
 dotnet_diagnostic.IDE0055.severity = warning
-
-[**/Migrations/*.cs]
-# Written by `dotnet ef`.
-generated_code = true

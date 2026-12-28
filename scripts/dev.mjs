@@ -62,6 +62,7 @@ async function start() {
   for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, stop);
 
   if (!run('docker', ...compose, 'up', '-d', '--wait', ...services)) finish(1);
+  if (!run('sh', 'scripts/db.sh', 'migrate')) finish(1);
 
   // In a group of their own, so that Ctrl+C reaches only this script, which then stops them all together.
   // Their input stays open but unused, because Vite stops when its input ends.

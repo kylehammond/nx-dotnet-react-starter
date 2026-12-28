@@ -40,15 +40,7 @@ builder.Services
 
 var app = builder.Build();
 
-// In production, run `Api migrate` once per release, before starting the new version.
-if (args is ["migrate"])
-{
-    await app.Services.MigratePostgresAsync();
-    return;
-}
-if (isDevelopment)
-    await app.Services.MigratePostgresAsync();
-else
+if (!isDevelopment)
     GitHubLogin.EnsureConfigured(app.Configuration);
 
 app.UseSecurityHeaders();

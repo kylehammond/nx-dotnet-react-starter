@@ -39,8 +39,16 @@ services:
       retries: 30
 
   migrate:
-    <<: *app
-    command: [migrate]
+    build: { context: ., target: migrations }
+    image: nx-dotnet-react-starter-migrations
+    environment:
+      FLYWAY_URL: jdbc:postgresql://postgres:5432/app
+      FLYWAY_USER: app
+      FLYWAY_PASSWORD: ${POSTGRES_PASSWORD:?Set it in .env}
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
     depends_on:
       postgres: { condition: service_healthy }
 

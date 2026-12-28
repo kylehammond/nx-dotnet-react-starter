@@ -8,7 +8,8 @@ A small full-stack starter: a .NET API and a React web app in one Nx monorepo, w
 
 | Area | Tools |
 |---|---|
-| API | .NET 10, FastEndpoints, EF Core, Postgres 17 |
+| API | .NET 10, FastEndpoints, EF Core |
+| Database | Postgres 17, with SQL migrations run by Flyway |
 | Web | React 19, TypeScript, Vite, Mantine, TanStack Router and Query |
 | Sign-in | GitHub OAuth handled by the API, with an HttpOnly session cookie |
 | Tests | xUnit with Testcontainers, Vitest, Playwright |
@@ -30,7 +31,7 @@ You need the .NET 10 SDK, Node 24 or later, pnpm and Docker.
 pnpm dev
 ```
 
-That installs packages, starts the database, API and web app, and opens http://localhost:5173. Ctrl+C stops it all.
+That installs packages, starts the database, creates its tables, starts the API and web app, and opens http://localhost:5173. Ctrl+C stops it all. Postgres and Flyway run in Docker, so there's nothing else to install. Without the keys below you'll only see the sign-in page.
 
 To sign in, create a [GitHub OAuth app](https://github.com/settings/developers) with homepage `http://localhost:5173` and callback `http://localhost:5173/api/auth/github/callback`, then save its keys outside the repo:
 
@@ -53,9 +54,25 @@ To see logs, traces and metrics while you work:
 pnpm dev --telemetry   # also opens http://localhost:18888
 ```
 
+## Change the database
+
+The tables are defined by numbered SQL files in [`libs/api/connectors/postgres/migrations`](libs/api/connectors/postgres/migrations). [Flyway](https://documentation.red-gate.com/fd) runs the ones a database hasn't had yet, in order, and remembers them in a table called `flyway_schema_history`. This uses its open-source edition, which needs no license key.
+
+1. Add the next file, such as `V3__add_note_to_saved_places.sql` (two underscores).
+2. Update the matching C# class in `libs/api/connectors/postgres/src`. A test fails if the two differ.
+3. Run it. `pnpm dev` does this too, each time it starts.
+
+```sh
+pnpm db info       # what has run, and what is waiting
+pnpm db migrate    # run what is waiting
+pnpm db validate   # check that nobody edited a file after it ran
+```
+
+Never edit a file that others may have run: add a new one instead. If you edited one by mistake, put it back. `pnpm db repair` only corrects Flyway's records, not the tables.
+
 ## Run it like production
 
-One container serves the API and the web app. It runs as a non-root user on a read-only file system, and the database is updated by a separate step before the app starts.
+One container serves the API and the web app. It runs as a non-root user on a read-only file system, and Flyway updates the database in a separate step before the app starts.
 
 ```sh
 cp .env.example .env   # then fill it in

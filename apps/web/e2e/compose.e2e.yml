@@ -1,12 +1,10 @@
 # Points the production container at the stand-ins for GitHub and Open-Meteo that run on this machine.
-x-stand-ins: &stand-ins
-  environment:
-    Connectors__GitHub__AuthorizationEndpoint: http://localhost:5033/login/oauth/authorize
-    Connectors__GitHub__TokenEndpoint: http://host.docker.internal:5033/login/oauth/access_token
-    Connectors__GitHub__UserInformationEndpoint: http://host.docker.internal:5033/user
-    Connectors__OpenMeteo__SearchUrl: http://host.docker.internal:5033/v1/search
-    Connectors__OpenMeteo__ForecastUrl: http://host.docker.internal:5033/v1/forecast
-  extra_hosts: ["host.docker.internal:host-gateway"]
 services:
-  migrate: *stand-ins
-  app: *stand-ins
+  app:
+    environment:
+      Connectors__GitHub__AuthorizationEndpoint: http://localhost:5033/login/oauth/authorize
+      Connectors__GitHub__TokenEndpoint: http://host.docker.internal:5033/login/oauth/access_token
+      Connectors__GitHub__UserInformationEndpoint: http://host.docker.internal:5033/user
+      Connectors__OpenMeteo__SearchUrl: http://host.docker.internal:5033/v1/search
+      Connectors__OpenMeteo__ForecastUrl: http://host.docker.internal:5033/v1/forecast
+    extra_hosts: ["host.docker.internal:host-gateway"]

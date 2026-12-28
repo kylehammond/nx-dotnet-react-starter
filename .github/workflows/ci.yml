@@ -40,11 +40,6 @@ jobs:
       - run: pnpm nx run-many -t build lint --output-style=static
       - run: pnpm nx run-many -t test --output-style=static
 
-      - name: Check the database model has a migration
-        run: |
-          dotnet tool restore
-          dotnet ef migrations has-pending-model-changes --project libs/api/connectors/postgres/src --startup-project apps/api/src
-
       - name: Install the test browser
         run: PLAYWRIGHT_BROWSERS_PATH="$GITHUB_WORKSPACE/../.playwright-browsers" pnpm --filter @starter/web exec playwright install --with-deps chromium
       - run: pnpm nx run web:e2e --output-style=static

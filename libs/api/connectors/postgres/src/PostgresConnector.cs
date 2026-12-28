@@ -21,11 +21,4 @@ public static class PostgresConnector
             keys.ProtectKeysWithCertificate(X509Certificate2.CreateFromPemFile(file));
         return services;
     }
-
-    /// <summary>Creates the database if needed and brings its tables up to date.</summary>
-    public static async Task MigratePostgresAsync(this IServiceProvider services)
-    {
-        using var scope = services.CreateScope();
-        await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
-    }
 }

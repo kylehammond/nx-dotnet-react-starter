@@ -8,6 +8,7 @@
     "node": ">=24"
   },
   "scripts": {
+    "db": "sh scripts/db.sh",
     "dev": "node scripts/dev.mjs"
   },
   "devDependencies": {
