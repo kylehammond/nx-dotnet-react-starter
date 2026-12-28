@@ -85,3 +85,7 @@ sh apps/web/e2e/container.sh   # the same browser tests against the production c
 ```
 
 The API and browser tests need Docker. They use stand-ins for GitHub and the weather service, so no keys are needed.
+
+## License
+
+[MIT](LICENSE). The weather data comes from [Open-Meteo](https://open-meteo.com/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), so keep the credit on the weather page. Its free service is for non-commercial use.
