@@ -25,7 +25,7 @@ A few things worth a look:
 
 ## Run it
 
-You need the .NET 10 SDK, Node 24 or later, pnpm and Docker.
+You need the .NET 10 SDK, Node 24 or later, pnpm and Docker. On Windows, use WSL, because some of the scripts need a Unix shell. A weekly [check](.github/workflows/onboarding.yml) follows these steps on a clean Linux machine.
 
 ```sh
 pnpm dev

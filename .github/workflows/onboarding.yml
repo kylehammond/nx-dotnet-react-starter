@@ -1,0 +1,79 @@
+# Does the README's `pnpm dev` work for someone who has just cloned the repo, without GitHub sign-in keys?
+# Separate from CI, so ordinary changes don't wait for it.
+name: Onboarding
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/onboarding.yml
+      - .npmrc
+      - apps/api/serve.sh
+      - apps/api/src/Program.cs
+      - apps/api/src/Properties/**
+      - apps/api/src/appsettings*.json
+      - apps/web/vite.config.ts
+      - compose.yml
+      - Directory.*.props
+      - global.json
+      - libs/api/connectors/postgres/migrations/**
+      - nx.json
+      - '**/package.json'
+      - '**/project.json'
+      - pnpm-*.yaml
+      - scripts/**
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: onboarding
+  cancel-in-progress: true
+
+jobs:
+  first-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - name: Start it, look at it and stop it
+        shell: bash
+        run: |
+          # Job control gives it a process group of its own, so it can be stopped the way Ctrl+C does.
+          set -m
+          log=$(mktemp)
+          pnpm dev --no-open >"$log" 2>&1 &
+          app=$!
+          fail() { echo "FAILED: $1"; cat "$log"; kill -INT -- "-$app" 2>/dev/null; exit 1; }
+
+          for _ in $(seq 200); do
+            grep -q '^Ready:' "$log" && break
+            kill -0 "$app" 2>/dev/null || fail "pnpm dev stopped by itself"
+            sleep 3
+          done
+          grep -q '^Ready:' "$log" || fail "not ready after 10 minutes"
+
+          curl -sf http://localhost:5173/login | grep -q '<div id="root"' || fail "the sign-in page doesn't load"
+          # Not signed in yet, so 401 is the right answer.
+          [ "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:5173/api/auth/me)" = 401 ] || fail "the API doesn't answer"
+          docker compose exec -T postgres psql -U app -d app -c 'SELECT count(*) FROM users' || fail "the tables aren't there"
+
+          kill -INT -- "-$app"
+          for _ in $(seq 30); do kill -0 "$app" 2>/dev/null || break; sleep 1; done
+          kill -0 "$app" 2>/dev/null && fail "it didn't stop"
+          [ -z "$(docker compose ps -q --status running)" ] || fail "it left containers running"
+          if curl -s -o /dev/null http://localhost:5031/health || curl -s -o /dev/null http://localhost:5173; then fail "it left the app running"; fi
+          echo "ok"
